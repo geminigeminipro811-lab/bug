@@ -4,9 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#050505">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Jester Project</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -21,10 +18,15 @@
     html, body {
       width: 100%;
       min-height: 100%;
-      overflow-x: hidden;
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
       background-color: #050505;
+    }
+
+    html.modal-open,
+    body.modal-open {
+      overflow: hidden;
+      overscroll-behavior: none;
     }
 
     body {
@@ -42,21 +44,23 @@
       background-size: 260px 260px;
       background-repeat: repeat;
       color: #ffffff;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      min-height: 100vh;
-      min-height: 100dvh;
-      padding: max(18px, env(safe-area-inset-top)) 14px max(32px, env(safe-area-inset-bottom));
+    }
+
+    .page-scroll {
+      width: 100%;
+      display: block;
+      overflow-x: hidden;
+      touch-action: pan-y;
+      padding: 20px 14px 60px;
     }
 
     .mobile-wrapper {
       width: 100%;
       max-width: 390px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin: 0 auto;
     }
 
     .project-title {
@@ -80,6 +84,12 @@
       flex-direction: column;
       align-items: center;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+    }
+
+    .login-card form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
     }
 
     .purple-bar {
@@ -159,19 +169,20 @@
     .input-box input {
       flex: 1;
       min-width: 0;
+      height: 100%;
       background: transparent !important;
       border: none;
       outline: none;
       color: #fff !important;
-      font-size: 15px;
+      font-size: 16px;
       caret-color: #fff;
     }
 
     .input-box input::placeholder {
       color: #8c8c8c;
+      font-size: 15px;
     }
 
-    /* Fix autofill putih */
     .input-box input:-webkit-autofill,
     .input-box input:-webkit-autofill:hover,
     .input-box input:-webkit-autofill:focus,
@@ -187,7 +198,8 @@
     .eye-btn {
       background: none;
       border: none;
-      padding: 0;
+      padding: 6px;
+      margin-right: -6px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -207,6 +219,7 @@
     .toggle-label {
       font-size: 13.5px;
       color: #b5b5b5;
+      cursor: pointer;
     }
 
     .switch {
@@ -218,6 +231,7 @@
     }
 
     .switch input {
+      position: absolute;
       opacity: 0;
       width: 0;
       height: 0;
@@ -229,7 +243,7 @@
       inset: 0;
       background-color: #181818;
       border: 1px solid #333333;
-      transition: .3s;
+      transition: 0.3s;
       border-radius: 30px;
     }
 
@@ -241,18 +255,23 @@
       left: 4px;
       bottom: 4px;
       background-color: #d9d9d9;
-      transition: .3s;
+      transition: 0.3s;
       border-radius: 50%;
     }
 
-    input:checked + .slider {
+    .switch input:checked + .slider {
       background-color: #8b3dff;
       border-color: #8b3dff;
     }
 
-    input:checked + .slider:before {
+    .switch input:checked + .slider:before {
       transform: translateX(20px);
       background-color: #fff;
+    }
+
+    .switch input:focus-visible + .slider {
+      outline: 2px solid #b77cff;
+      outline-offset: 2px;
     }
 
     .btn-login {
@@ -274,6 +293,17 @@
       border-top: 2px solid rgba(255,255,255,0.35);
       border-bottom: 2px solid rgba(0,0,0,0.25);
       box-shadow: 0 4px 15px rgba(139, 61, 255, 0.35);
+      transition: opacity 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn-login:active {
+      transform: scale(0.99);
+    }
+
+    .btn-login:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
     }
 
     .btn-login svg {
@@ -343,6 +373,7 @@
       display: none;
       text-align: center;
       line-height: 1.4;
+      overflow-wrap: anywhere;
     }
 
     .msg-box.error {
@@ -372,7 +403,7 @@
       font-size: 12px;
       line-height: 1.6;
       color: #9e9e9e;
-      padding-bottom: 10px;
+      padding-bottom: 30px;
     }
 
     .footer a {
@@ -387,11 +418,19 @@
       font-size: 12px;
     }
 
+    .admin-dot {
+      font-size: 10px;
+      color: #444;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 2px 6px;
+    }
+
     .hidden {
       display: none !important;
     }
 
-    /* Panel Admin */
     .admin-card {
       width: 100%;
       background-color: #1c1c1c;
@@ -420,6 +459,15 @@
       gap: 10px;
       max-height: 340px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    .admin-empty {
+      text-align: center;
+      color: #888;
+      font-size: 13px;
+      padding: 20px;
     }
 
     .user-item {
@@ -437,11 +485,19 @@
       display: flex;
       flex-direction: column;
       font-size: 13px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .user-info strong {
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .user-actions {
       display: flex;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .badge {
@@ -491,7 +547,6 @@
       display: none;
       align-items: flex-end;
       justify-content: center;
-      padding-bottom: env(safe-area-inset-bottom);
     }
 
     .modal-overlay.active {
@@ -502,6 +557,7 @@
       width: 100%;
       max-width: 440px;
       max-height: 86vh;
+      max-height: 86dvh;
       background-color: #121212;
       border-top-left-radius: 22px;
       border-top-right-radius: 22px;
@@ -578,8 +634,10 @@
     }
 
     .sheet-content {
-      padding: 16px 14px 24px;
+      padding: 16px 14px calc(24px + env(safe-area-inset-bottom));
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -636,170 +694,178 @@
 </head>
 <body>
 
-  <div class="mobile-wrapper">
-    <h1 class="project-title" id="projectTitle" title="Klik 3x untuk Admin">Jester Project</h1>
+  <div class="page-scroll">
+    <div class="mobile-wrapper">
+      <h1 class="project-title" id="projectTitle" title="Klik 3x untuk Admin">Jester Project</h1>
 
-    <!-- ================= LOGIN USER ================= -->
-    <div class="login-card" id="loginPage">
-      <div class="purple-bar"></div>
-      <h2 class="card-title">Login</h2>
+      <!-- LOGIN USER -->
+      <div class="login-card" id="loginPage">
+        <div class="purple-bar"></div>
+        <h2 class="card-title">Login</h2>
 
-      <div class="banner-img">
-        <img src="https://cdnn.ikyyxd.my.id/storage/5c4459c302f310606f193a41af8d42a8.webp?preview=true" alt="Jester Banner">
-      </div>
-
-      <div id="loginMsg" class="msg-box"></div>
-
-      <div class="form-group">
-        <label class="form-label">Username</label>
-        <div class="input-box">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <input type="text" placeholder="Username" id="loginUsername" autocomplete="off">
+        <div class="banner-img">
+          <img src="https://cdnn.ikyyxd.my.id/storage/5c4459c302f310606f193a41af8d42a8.webp?preview=true" alt="Jester Banner" onerror="this.style.display='none'">
         </div>
-      </div>
 
-      <div class="form-group">
-        <label class="form-label">Password</label>
-        <div class="input-box">
-          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <input type="password" placeholder="Password" id="passLogin" autocomplete="new-password">
-          <button type="button" class="eye-btn" onclick="togglePassword('passLogin', this)">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <div id="loginMsg" class="msg-box" role="alert"></div>
+
+        <form id="loginForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="loginUsername">Username</label>
+            <div class="input-box">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input type="text" placeholder="Username" id="loginUsername" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="passLogin">Password</label>
+            <div class="input-box">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input type="password" placeholder="Password" id="passLogin" data-password="true" autocomplete="new-password">
+              <button type="button" class="eye-btn" aria-label="Tampilkan password" onclick="togglePassword('passLogin', this)">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <label class="toggle-label" for="rememberMe">Simpan login</label>
+            <label class="switch">
+              <input type="checkbox" id="rememberMe">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn-login">
+            Login
+            <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
           </button>
-        </div>
-      </div>
 
-      <div class="toggle-row">
-        <span class="toggle-label">Simpan login</span>
-        <label class="switch">
-          <input type="checkbox" id="rememberMe">
-          <span class="slider"></span>
-        </label>
-      </div>
+          <div class="divider"><span>atau</span></div>
 
-      <button class="btn-login" onclick="handleLogin()">
-        Login
-        <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
-      </button>
-
-      <div class="divider"><span>atau</span></div>
-
-      <button class="btn-register" onclick="showPage('register')">
-        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
-        Daftar
-      </button>
-    </div>
-
-    <!-- ================= REGISTER ================= -->
-    <div class="login-card hidden" id="registerPage">
-      <div class="purple-bar"></div>
-      <h2 class="card-title">Register</h2>
-
-      <div class="banner-img">
-        <img src="https://cdnn.ikyyxd.my.id/storage/5c4459c302f310606f193a41af8d42a8.webp?preview=true" alt="Jester Banner">
-      </div>
-
-      <div id="registerMsg" class="msg-box"></div>
-
-      <div class="form-group">
-        <label class="form-label">Username</label>
-        <div class="input-box">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <input type="text" placeholder="Username" id="regUsername" autocomplete="off">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">Password</label>
-        <div class="input-box">
-          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <input type="password" placeholder="Password" id="passReg" autocomplete="new-password">
-          <button type="button" class="eye-btn" onclick="togglePassword('passReg', this)">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <button type="button" class="btn-register" onclick="showPage('register')">
+            <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
+            Daftar
           </button>
-        </div>
+        </form>
       </div>
 
-      <button class="btn-login" onclick="handleRegister()">
-        Daftar
-        <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
-      </button>
+      <!-- REGISTER -->
+      <div class="login-card hidden" id="registerPage">
+        <div class="purple-bar"></div>
+        <h2 class="card-title">Register</h2>
 
-      <div class="divider"><span>atau</span></div>
-
-      <button class="btn-register" onclick="showPage('login')">
-        <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-        Login
-      </button>
-    </div>
-
-    <!-- ================= LOGIN ADMIN ================= -->
-    <div class="login-card hidden" id="adminLoginPage">
-      <div class="purple-bar"></div>
-      <h2 class="card-title">Admin Login</h2>
-
-      <div id="adminLoginMsg" class="msg-box"></div>
-
-      <div class="form-group">
-        <label class="form-label">Username Admin</label>
-        <div class="input-box">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <input type="text" placeholder="Admin Username" id="adminUsername" autocomplete="off">
+        <div class="banner-img">
+          <img src="https://cdnn.ikyyxd.my.id/storage/5c4459c302f310606f193a41af8d42a8.webp?preview=true" alt="Jester Banner" onerror="this.style.display='none'">
         </div>
-      </div>
 
-      <div class="form-group">
-        <label class="form-label">Password Admin</label>
-        <div class="input-box">
-          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <input type="password" placeholder="Admin Password" id="adminPass" autocomplete="new-password">
-          <button type="button" class="eye-btn" onclick="togglePassword('adminPass', this)">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <div id="registerMsg" class="msg-box" role="alert"></div>
+
+        <form id="registerForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="regUsername">Username</label>
+            <div class="input-box">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input type="text" placeholder="Username" id="regUsername" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="passReg">Password</label>
+            <div class="input-box">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input type="password" placeholder="Password" id="passReg" data-password="true" autocomplete="new-password">
+              <button type="button" class="eye-btn" aria-label="Tampilkan password" onclick="togglePassword('passReg', this)">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-login" id="regSubmitBtn">
+            Daftar
+            <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
           </button>
-        </div>
+
+          <div class="divider"><span>atau</span></div>
+
+          <button type="button" class="btn-register" onclick="showPage('login')">
+            <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Login
+          </button>
+        </form>
       </div>
 
-      <button class="btn-login" onclick="handleAdminLogin()">
-        Masuk Admin
-        <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
-      </button>
+      <!-- LOGIN ADMIN -->
+      <div class="login-card hidden" id="adminLoginPage">
+        <div class="purple-bar"></div>
+        <h2 class="card-title">Admin Login</h2>
 
-      <div class="divider"><span>atau</span></div>
+        <div id="adminLoginMsg" class="msg-box" role="alert"></div>
 
-      <button class="btn-register" onclick="showPage('login')">
-        <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-        Kembali ke Login
-      </button>
-    </div>
+        <form id="adminLoginForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="adminUsername">Username Admin</label>
+            <div class="input-box">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input type="text" placeholder="Admin Username" id="adminUsername" autocomplete="off">
+            </div>
+          </div>
 
-    <!-- ================= ADMIN PANEL ================= -->
-    <div class="admin-card hidden" id="adminPage">
-      <div class="admin-header">
-        <div class="admin-title">Admin Panel</div>
-        <div>
-          <button class="admin-btn danger" onclick="adminLogout()">Logout</button>
-        </div>
+          <div class="form-group">
+            <label class="form-label" for="adminPass">Password Admin</label>
+            <div class="input-box">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input type="password" placeholder="Admin Password" id="adminPass" data-password="true" autocomplete="new-password">
+              <button type="button" class="eye-btn" aria-label="Tampilkan password" onclick="togglePassword('adminPass', this)">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-login" id="adminSubmitBtn">
+            Masuk Admin
+            <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+          </button>
+
+          <div class="divider"><span>atau</span></div>
+
+          <button type="button" class="btn-register" onclick="showPage('login')">
+            <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Kembali ke Login
+          </button>
+        </form>
       </div>
-      <div class="admin-list" id="adminUserList"></div>
-    </div>
 
-    <div class="footer">
-      <a href="#" id="openSnkLink">Syarat & Ketentuan</a>
-      <p>Jester Project · Dibuat oleh kurrxd</p>
-      <span style="font-size:10px; color:#444; cursor:pointer;" onclick="requestAdmin()">•</span>
+      <!-- ADMIN PANEL -->
+      <div class="admin-card hidden" id="adminPage">
+        <div class="admin-header">
+          <div class="admin-title">Admin Panel</div>
+          <div>
+            <button type="button" class="admin-btn danger" onclick="adminLogout()">Logout</button>
+          </div>
+        </div>
+        <div class="admin-list" id="adminUserList"></div>
+      </div>
+
+      <div class="footer">
+        <a href="#" id="openSnkLink">Syarat & Ketentuan</a>
+        <p>Jester Project · Dibuat oleh kurrxd</p>
+        <button type="button" class="admin-dot" aria-label="Akses Admin" onclick="requestAdmin()">•</button>
+      </div>
     </div>
   </div>
 
   <!-- MODAL S&K -->
-  <div class="modal-overlay" id="snkModal">
+  <div class="modal-overlay" id="snkModal" role="dialog" aria-modal="true" aria-labelledby="snkTitle">
     <div class="bottom-sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
         <div class="sheet-header-left">
           <svg class="gavel-icon" viewBox="0 0 24 24"><path d="M14 13l-7.5 7.5a2.12 2.12 0 1 1-3-3L11 10"/><path d="M9 5l6-3 7 7-3 6-10-10z"/><path d="M15 9l-4 4"/></svg>
-          <span class="sheet-title">SYARAT & KETENTUAN</span>
+          <span class="sheet-title" id="snkTitle">SYARAT & KETENTUAN</span>
         </div>
-        <button class="sheet-close" onclick="closeSnk()">
+        <button type="button" class="sheet-close" aria-label="Tutup" onclick="closeSnk()">
           <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -821,27 +887,127 @@
       password: 'admin123'
     };
 
+    const RESERVED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+    const EYE_OPEN_SVG = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    const EYE_OFF_SVG = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+
+    let adminSessionActive = false;
+    let redirectTimer = null;
+    let titleClickCount = 0;
+    let titleClickTimer = null;
+
+    function safeStorageGet(storage, key) {
+      try {
+        return storage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeStorageSet(storage, key, value) {
+      try {
+        storage.setItem(key, value);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function safeStorageRemove(storage, key) {
+      try {
+        storage.removeItem(key);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function isAdminLogged() {
+      return adminSessionActive || safeStorageGet(sessionStorage, 'jester_admin_logged') === '1';
+    }
+
+    function setAdminLogged(active) {
+      adminSessionActive = active;
+      if (active) {
+        safeStorageSet(sessionStorage, 'jester_admin_logged', '1');
+      } else {
+        safeStorageRemove(sessionStorage, 'jester_admin_logged');
+      }
+    }
+
     function showMsg(id, text, type) {
       const el = document.getElementById(id);
+      if (!el) return;
       el.textContent = text;
       el.className = 'msg-box ' + type;
     }
 
     function clearMsg(id) {
       const el = document.getElementById(id);
+      if (!el) return;
       el.textContent = '';
       el.className = 'msg-box';
     }
 
+    function clearRedirectTimer() {
+      if (redirectTimer !== null) {
+        clearTimeout(redirectTimer);
+        redirectTimer = null;
+      }
+      const regBtn = document.getElementById('regSubmitBtn');
+      const adminBtn = document.getElementById('adminSubmitBtn');
+      if (regBtn) regBtn.disabled = false;
+      if (adminBtn) adminBtn.disabled = false;
+    }
+
     function getUsers() {
-      return JSON.parse(localStorage.getItem('jester_users') || '{}');
+      const users = Object.create(null);
+      const raw = safeStorageGet(localStorage, 'jester_users');
+      if (!raw) return users;
+
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          for (const key of Object.keys(parsed)) {
+            if (RESERVED_KEYS.has(key)) continue;
+            const entry = parsed[key];
+            if (entry && typeof entry === 'object' && !Array.isArray(entry) && typeof entry.password === 'string') {
+              users[key] = {
+                password: entry.password,
+                status: entry.status === 'approved' ? 'approved' : 'pending'
+              };
+            }
+          }
+        }
+      } catch (e) {
+        // Abaikan JSON korup agar aplikasi tidak crash
+      }
+      return users;
     }
 
     function saveUsers(users) {
-      localStorage.setItem('jester_users', JSON.stringify(users));
+      return safeStorageSet(localStorage, 'jester_users', JSON.stringify(users));
+    }
+
+    function getSavedSession() {
+      const raw = safeStorageGet(localStorage, 'jester_session');
+      if (!raw) return null;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && typeof parsed.username === 'string' && parsed.username.trim()) {
+          return parsed;
+        }
+      } catch (e) {
+        // Lanjut hapus data sesi korup
+      }
+      safeStorageRemove(localStorage, 'jester_session');
+      return null;
     }
 
     function handleRegister() {
+      const regBtn = document.getElementById('regSubmitBtn');
+      if (regBtn && regBtn.disabled) return;
+
       clearMsg('registerMsg');
       const username = document.getElementById('regUsername').value.trim();
       const password = document.getElementById('passReg').value;
@@ -850,26 +1016,36 @@
         showMsg('registerMsg', 'Username minimal 3 karakter dan tidak boleh mengandung spasi.', 'error');
         return;
       }
+      if (RESERVED_KEYS.has(username)) {
+        showMsg('registerMsg', 'Username tidak diizinkan. Silakan gunakan yang lain.', 'error');
+        return;
+      }
       if (password.length < 6) {
         showMsg('registerMsg', 'Password minimal 6 karakter.', 'error');
         return;
       }
 
       const users = getUsers();
-      if (users[username]) {
+      const duplicate = Object.keys(users).some(k => k.toLowerCase() === username.toLowerCase());
+      if (duplicate) {
         showMsg('registerMsg', 'Username sudah terdaftar. Silakan gunakan yang lain.', 'error');
         return;
       }
 
       users[username] = { password: password, status: 'pending' };
-      saveUsers(users);
+      if (!saveUsers(users)) {
+        showMsg('registerMsg', 'Gagal menyimpan data. Penyimpanan browser penuh atau diblokir.', 'error');
+        return;
+      }
 
       showMsg('registerMsg', 'Pendaftaran berhasil! Akun menunggu persetujuan Admin.', 'success');
+      if (regBtn) regBtn.disabled = true;
 
-      setTimeout(() => {
+      clearTimeout(redirectTimer);
+      redirectTimer = setTimeout(() => {
         document.getElementById('regUsername').value = '';
         document.getElementById('passReg').value = '';
-        clearMsg('registerMsg');
+        redirectTimer = null;
         showPage('login');
       }, 1500);
     }
@@ -902,14 +1078,17 @@
       }
 
       if (remember) {
-        localStorage.setItem('jester_session', JSON.stringify({ username, loginAt: Date.now() }));
+        safeStorageSet(localStorage, 'jester_session', JSON.stringify({ username, loginAt: Date.now() }));
       } else {
-        localStorage.removeItem('jester_session');
+        safeStorageRemove(localStorage, 'jester_session');
       }
       showMsg('loginMsg', 'Login berhasil! Selamat datang, ' + username + '.', 'success');
     }
 
     function handleAdminLogin() {
+      const adminBtn = document.getElementById('adminSubmitBtn');
+      if (adminBtn && adminBtn.disabled) return;
+
       clearMsg('adminLoginMsg');
       const u = document.getElementById('adminUsername').value.trim();
       const p = document.getElementById('adminPass').value;
@@ -923,52 +1102,63 @@
         return;
       }
 
-      sessionStorage.setItem('jester_admin_logged', '1');
+      setAdminLogged(true);
       showMsg('adminLoginMsg', 'Login admin berhasil!', 'success');
+      if (adminBtn) adminBtn.disabled = true;
 
-      setTimeout(() => {
+      clearTimeout(redirectTimer);
+      redirectTimer = setTimeout(() => {
         document.getElementById('adminUsername').value = '';
         document.getElementById('adminPass').value = '';
-        clearMsg('adminLoginMsg');
+        redirectTimer = null;
         showPage('admin');
       }, 600);
     }
 
     function adminLogout() {
-      sessionStorage.removeItem('jester_admin_logged');
+      setAdminLogged(false);
       showPage('login');
     }
 
     function requestAdmin() {
-      if (sessionStorage.getItem('jester_admin_logged') === '1') {
+      if (isAdminLogged()) {
         showPage('admin');
       } else {
-        clearMsg('adminLoginMsg');
         showPage('adminLogin');
       }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      const session = JSON.parse(localStorage.getItem('jester_session') || 'null');
-      if (session) {
-        document.getElementById('loginUsername').value = session.username;
-        showMsg('loginMsg', 'Sesi tersimpan aktif untuk ' + session.username + '.', 'success');
-      }
-    });
-
     function togglePassword(inputId, btn) {
       const input = document.getElementById(inputId);
-      const svg = btn.querySelector('svg');
-      if (input.type === "password") {
-        input.type = "text";
-        svg.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+      const svg = btn ? btn.querySelector('svg') : null;
+      if (!input || !svg) return;
+
+      if (input.type === 'password') {
+        input.type = 'text';
+        svg.innerHTML = EYE_OFF_SVG;
+        btn.setAttribute('aria-label', 'Sembunyikan password');
       } else {
-        input.type = "password";
-        svg.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+        input.type = 'password';
+        svg.innerHTML = EYE_OPEN_SVG;
+        btn.setAttribute('aria-label', 'Tampilkan password');
       }
     }
 
+    function resetPasswordFields() {
+      document.querySelectorAll('.input-box').forEach(box => {
+        const input = box.querySelector('input[data-password="true"]');
+        const btn = box.querySelector('.eye-btn');
+        const svg = btn ? btn.querySelector('svg') : null;
+        if (input) input.type = 'password';
+        if (svg) svg.innerHTML = EYE_OPEN_SVG;
+        if (btn) btn.setAttribute('aria-label', 'Tampilkan password');
+      });
+    }
+
     function showPage(page) {
+      clearRedirectTimer();
+      resetPasswordFields();
+
       ['loginPage', 'registerPage', 'adminLoginPage', 'adminPage'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
       });
@@ -981,7 +1171,7 @@
       } else if (page === 'adminLogin') {
         document.getElementById('adminLoginPage').classList.remove('hidden');
       } else if (page === 'admin') {
-        if (sessionStorage.getItem('jester_admin_logged') !== '1') {
+        if (!isAdminLogged()) {
           document.getElementById('adminLoginPage').classList.remove('hidden');
           return;
         }
@@ -990,6 +1180,7 @@
       } else {
         document.getElementById('loginPage').classList.remove('hidden');
       }
+
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1000,52 +1191,124 @@
 
       const entries = Object.entries(users);
       if (entries.length === 0) {
-        list.innerHTML = '<div style="text-align:center;color:#888;font-size:13px;padding:20px;">Belum ada pengguna terdaftar.</div>';
+        const empty = document.createElement('div');
+        empty.className = 'admin-empty';
+        empty.textContent = 'Belum ada pengguna terdaftar.';
+        list.appendChild(empty);
         return;
       }
 
       entries.forEach(([username, data]) => {
         const isApproved = data.status === 'approved';
+
         const item = document.createElement('div');
         item.className = 'user-item';
-        item.innerHTML = `
-          <div class="user-info">
-            <strong>${username}</strong>
-            <span class="badge ${isApproved ? 'approved' : 'pending'}">${isApproved ? 'Disetujui' : 'Menunggu'}</span>
-          </div>
-          <div class="user-actions">
-            ${!isApproved ? `<button class="admin-btn" onclick="approveUser('${username}')">Setujui</button>` : ''}
-            <button class="admin-btn danger" onclick="deleteUser('${username}')">Hapus</button>
-          </div>
-        `;
+
+        const info = document.createElement('div');
+        info.className = 'user-info';
+
+        const nameEl = document.createElement('strong');
+        nameEl.textContent = username;
+
+        const badge = document.createElement('span');
+        badge.className = 'badge ' + (isApproved ? 'approved' : 'pending');
+        badge.textContent = isApproved ? 'Disetujui' : 'Menunggu';
+
+        info.appendChild(nameEl);
+        info.appendChild(badge);
+
+        const actions = document.createElement('div');
+        actions.className = 'user-actions';
+
+        if (!isApproved) {
+          const approveBtn = document.createElement('button');
+          approveBtn.type = 'button';
+          approveBtn.className = 'admin-btn';
+          approveBtn.textContent = 'Setujui';
+          approveBtn.addEventListener('click', () => approveUser(username));
+          actions.appendChild(approveBtn);
+        }
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'admin-btn danger';
+        deleteBtn.textContent = 'Hapus';
+        deleteBtn.addEventListener('click', () => deleteUser(username));
+        actions.appendChild(deleteBtn);
+
+        item.appendChild(info);
+        item.appendChild(actions);
         list.appendChild(item);
       });
     }
 
     function approveUser(username) {
       const users = getUsers();
-      if (users[username]) {
-        users[username].status = 'approved';
-        saveUsers(users);
-        renderAdmin();
+      if (!users[username]) return;
+      users[username].status = 'approved';
+      if (!saveUsers(users)) {
+        alert('Gagal menyimpan perubahan ke penyimpanan browser.');
+        return;
       }
+      renderAdmin();
     }
 
     function deleteUser(username) {
-      if (confirm('Hapus akun ' + username + '?')) {
-        const users = getUsers();
-        delete users[username];
-        saveUsers(users);
+      if (!confirm('Hapus akun ' + username + '?')) return;
+      const users = getUsers();
+      if (!users[username]) {
         renderAdmin();
+        return;
       }
+      delete users[username];
+      if (!saveUsers(users)) {
+        alert('Gagal menghapus akun dari penyimpanan browser.');
+        return;
+      }
+
+      const session = getSavedSession();
+      if (session && session.username === username) {
+        safeStorageRemove(localStorage, 'jester_session');
+        const loginInput = document.getElementById('loginUsername');
+        if (loginInput.value.trim() === username) {
+          loginInput.value = '';
+          document.getElementById('rememberMe').checked = false;
+        }
+      }
+      renderAdmin();
     }
 
-    let titleClickCount = 0;
-    let titleClickTimer = null;
+    function openSnk() {
+      document.getElementById('snkModal').classList.add('active');
+      document.documentElement.classList.add('modal-open');
+      document.body.classList.add('modal-open');
+    }
+
+    function closeSnk() {
+      document.getElementById('snkModal').classList.remove('active');
+      document.documentElement.classList.remove('modal-open');
+      document.body.classList.remove('modal-open');
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      handleLogin();
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', e => {
+      e.preventDefault();
+      handleRegister();
+    });
+
+    document.getElementById('adminLoginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      handleAdminLogin();
+    });
+
     document.getElementById('projectTitle').addEventListener('click', () => {
       titleClickCount++;
       clearTimeout(titleClickTimer);
-      if (titleClickCount === 3) {
+      if (titleClickCount >= 3) {
         titleClickCount = 0;
         requestAdmin();
       } else {
@@ -1053,24 +1316,35 @@
       }
     });
 
-    function openSnk() {
-      document.getElementById('snkModal').classList.add('active');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeSnk() {
-      document.getElementById('snkModal').classList.remove('active');
-      document.body.style.overflow = '';
-    }
-
     document.getElementById('snkModal').addEventListener('click', function(e) {
       if (e.target === this) closeSnk();
     });
 
-    document.getElementById('openSnkLink').addEventListener('click', function(e) {
+    document.getElementById('openSnkLink').addEventListener('click', e => {
       e.preventDefault();
       openSnk();
     });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && document.getElementById('snkModal').classList.contains('active')) {
+        closeSnk();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const session = getSavedSession();
+      if (session) {
+        const users = getUsers();
+        const user = users[session.username];
+        if (user && user.status === 'approved') {
+          document.getElementById('loginUsername').value = session.username;
+          document.getElementById('rememberMe').checked = true;
+          showMsg('loginMsg', 'Sesi tersimpan aktif untuk ' + session.username + '.', 'success');
+        } else {
+          safeStorageRemove(localStorage, 'jester_session');
+        }
+      }
+    });
   </script>
 </body>
-  </html>
+</html>
