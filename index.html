@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jester Project</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: #050505;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(255,255,255,0.55) 0.8px, transparent 1.5px),
+        radial-gradient(circle at 78% 12%, rgba(255,255,255,0.4) 0.8px, transparent 1.5px),
+        radial-gradient(circle at 42% 58%, rgba(255,255,255,0.35) 1px, transparent 1.8px),
+        radial-gradient(circle at 88% 76%, rgba(255,255,255,0.45) 0.8px, transparent 1.5px),
+        radial-gradient(circle at 25% 85%, rgba(255,255,255,0.4) 0.8px, transparent 1.5px),
+        radial-gradient(circle at 65% 35%, rgba(255,255,255,0.3) 0.7px, transparent 1.4px),
+        radial-gradient(circle at 10% 65%, rgba(255,255,255,0.35) 0.7px, transparent 1.4px),
+        radial-gradient(circle at 55% 90%, rgba(255,255,255,0.4) 0.8px, transparent 1.5px),
+        radial-gradient(circle at 92% 45%, rgba(255,255,255,0.3) 0.7px, transparent 1.4px),
+        radial-gradient(circle at 33% 10%, rgba(255,255,255,0.4) 0.8px, transparent 1.5px);
+      background-size: 260px 260px;
+      background-repeat: repeat;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 24px 14px 40px;
+    }
+
+    .mobile-wrapper {
+      width: 100%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .project-title {
+      font-size: 27px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 22px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .login-card {
+      width: 100%;
+      background-color: #1c1c1c;
+      border: 1px solid #303030;
+      border-radius: 22px;
+      padding: 26px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+    }
+
+    .purple-bar {
+      width: 76px;
+      height: 5px;
+      background-color: #8b3dff;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .banner-img {
+      width: 100%;
+      height: 145px;
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      background: #12091f;
+      border: 1px solid #3a2a4d;
+    }
+
+    .banner-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+
+    .form-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      color: #b5b5b5;
+      margin-bottom: 8px;
+    }
+
+    .input-box {
+      width: 100%;
+      height: 54px;
+      background-color: #181818;
+      border: 1px solid #333333;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 10px;
+    }
+
+    .input-box:focus-within {
+      border-color: #8b3dff;
+    }
+
+    .input-box svg.icon {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: #b5b5b5;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .input-box input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 15px;
+    }
+
+    .input-box input::placeholder {
+      color: #8c8c8c;
+    }
+
+    .eye-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: -2px;
+      margin-bottom: 22px;
+    }
+
+    .toggle-label {
+      font-size: 13.5px;
+      color: #b5b5b5;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 25px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #181818;
+      border: 1px solid #333333;
+      transition: .3s;
+      border-radius: 30px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 15px;
+      width: 15px;
+      left: 4px;
+      bottom: 4px;
+      background-color: #d9d9d9;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: #8b3dff;
+      border-color: #8b3dff;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+      background-color: #fff;
+    }
+
+    .btn-login {
+      width: 100%;
+      height: 52px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #a44cff 0%, #8b3dff 60%, #963dff 100%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      margin-top: 4px;
+      margin-bottom: 12px;
+      border-top: 2px solid rgba(255,255,255,0.35);
+      border-bottom: 2px solid rgba(0,0,0,0.25);
+      box-shadow: 0 4px 15px rgba(139, 61, 255, 0.35);
+    }
+
+    .btn-login svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: #fff;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .divider {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      margin-bottom: 22px;
+      margin-top: 10px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background-color: #2c2c2c;
+    }
+
+    .divider span {
+      padding: 0 14px;
+      font-size: 13px;
+      color: #9e9e9e;
+    }
+
+    .btn-register {
+      width: 100%;
+      height: 52px;
+      border-radius: 14px;
+      background-color: #252329;
+      border: 1px solid #3c3646;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .btn-register svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: #fff;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .msg-box {
+      width: 100%;
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: none;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .msg-box.error {
+      display: block;
+      background-color: rgba(255, 60, 60, 0.12);
+      border: 1px solid rgba(255, 60, 60, 0.4);
+      color: #ff8a8a;
+    }
+
+    .msg-box.success {
+      display: block;
+      background-color: rgba(60, 255, 120, 0.1);
+      border: 1px solid rgba(60, 255, 120, 0.35);
+      color: #8affb0;
+    }
+
+    .msg-box.warning {
+      display: block;
+      background-color: rgba(255, 200, 60, 0.12);
+      border: 1px solid rgba(255, 200, 60, 0.4);
+      color: #ffe08a;
+    }
+
+    .footer {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.7;
+      color: #9e9e9e;
+    }
+
+    .footer a {
+      color: #8b3dff;
+      text-decoration: underline;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .footer p {
+      color: #a5a5a5;
+      font-size: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Panel Admin */
+    .admin-card {
+      width: 100%;
+      background-color: #1c1c1c;
+      border: 1px solid #303030;
+      border-radius: 22px;
+      padding: 22px 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .admin-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .admin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 350px;
+      overflow-y: auto;
+    }
+    .user-item {
+      background: #181818;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      font-size: 13px;
+    }
+    .user-info small {
+      font-size: 11px;
+      color: #9e9e9e;
+    }
+    .user-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .badge {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-top: 4px;
+      width: fit-content;
+    }
+    .badge.pending {
+      background: rgba(255,200,60,0.15);
+      color: #ffe08a;
+      border: 1px solid rgba(255,200,60,0.4);
+    }
+    .badge.approved {
+      background: rgba(60,255,120,0.12);
+      color: #8affb0;
+      border: 1px solid rgba(60,255,120,0.35);
+    }
+    .admin-btn {
+      background: #2a1447;
+      color: #b77cff;
+      border: 1px solid #6f2cd6;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .admin-btn.danger {
+      background: rgba(255,60,60,0.12);
+      color: #ff8a8a;
+      border-color: rgba(255,60,60,0.4);
+    }
+
+    /* Modal S&K */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 999;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .bottom-sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      background-color: #121212;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      border-top: 1px solid #2e2e2e;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.28s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-handle {
+      width: 44px;
+      height: 4px;
+      background-color: #555;
+      border-radius: 10px;
+      margin: 10px auto 6px;
+      flex-shrink: 0;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px 16px;
+      border-bottom: 1px solid #262626;
+      flex-shrink: 0;
+    }
+
+    .sheet-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sheet-header-left .gavel-icon {
+      width: 22px;
+      height: 22px;
+      stroke: #9b4dff;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .sheet-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.8px;
+    }
+
+    .sheet-close {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sheet-close svg {
+      width: 20px;
+      height: 20px;
+      stroke: #a0a0a0;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+
+    .sheet-content {
+      padding: 18px 16px 28px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .snk-card {
+      background-color: #1e1e1e;
+      border: 1px solid #383838;
+      border-radius: 14px;
+      padding: 16px 16px 18px;
+    }
+
+    .snk-card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .snk-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background-color: #2a1447;
+      border: 1px solid #6f2cd6;
+      color: #b77cff;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .snk-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .snk-card-body {
+      font-size: 13px;
+      line-height: 1.65;
+      color: #c2c2c2;
+      padding-left: 40px;
+    }
+
+    @media (max-width: 380px) {
+      .snk-card-body {
+        padding-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="mobile-wrapper">
+    <h1 class="project-title" id="projectTitle" title="Klik 3x untuk Admin">Jester Project</h1>
+
+    <!-- ================= LOGIN ================= -->
+    <div class="login-card" id="loginPage">
+      <div class="purple-bar"></div>
+      <h2 class="card-title">Login</h2>
+      <div class="banner-img">
+        <img src="https://cdnn.ikyyxd.my.id/storage/5c4459c302f310606f193a41af8d42a8.webp?preview=true" alt="Jester Banner">
+      </div>
+
+      <div id="loginMsg" class="msg-box"></div>
+
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <div class="input-box">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input type="text" placeholder="Username" id="loginUsername">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-box">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" placeholder="Password" id="passLogin">
+          <button type="button" class="eye-btn" onclick="togglePassword('passLogin', this)">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <span class="toggle-label">Simpan login</span>
+        <label class="switch">
+          <input type="checkbox" id="rememberMe">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <button class="btn-login" onclick="handleLogin()">
+        Login
+        <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+      </button>
+
+      <div class="divider"><span>atau</span></div>
+
+      <button class="btn-register" onclick="showPage('register')">
+        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
+        Daftar
+      </button>
+    </div>
+
+    <!-- ================= REGISTER ================= -->
+    <div class="login-card hidden" id="registerPage">
+      <div class="purple-bar"></div>
+      <h2 class="card-title">Register</h2>
+      <div class="banner-img">
+        <img src="https://cdnn.ikyyxd.my.id/storage/5c4459c302f310606f193a41af8d42a8.webp?preview=true" alt="Jester Banner">
+      </div>
+
+      <div id="registerMsg" class="msg-box"></div>
+
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <div class="input-box">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input type="text" placeholder="Username" id="regUsername">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-box">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" placeholder="Password" id="passReg">
+          <button type="button" class="eye-btn" onclick="togglePassword('passReg', this)">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="btn-login" onclick="handleRegister()">
+        Daftar
+        <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+      </button>
+
+      <div class="divider"><span>atau</span></div>
+
+      <button class="btn-register" onclick="showPage('login')">
+        <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Login
+      </button>
+    </div>
+
+    <!-- ================= ADMIN PANEL ================= -->
+    <div class="admin-card hidden" id="adminPage">
+      <div class="admin-header">
+        <div class="admin-title">Admin Panel</div>
+        <button class="admin-btn" onclick="showPage('login')">Tutup</button>
+      </div>
+      <div class="admin-list" id="adminUserList"></div>
+    </div>
+
+    <div class="footer">
+      <a href="#" id="openSnkLink">Syarat & Ketentuan</a>
+      <p>Jester Project · Dibuat oleh kurrxd</p>
+      <span style="font-size:10px; color:#444; cursor:pointer;" onclick="showPage('admin')">•</span>
+    </div>
+  </div>
+
+  <!-- MODAL S&K -->
+  <div class="modal-overlay" id="snkModal">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-header-left">
+          <svg class="gavel-icon" viewBox="0 0 24 24"><path d="M14 13l-7.5 7.5a2.12 2.12 0 1 1-3-3L11 10"/><path d="M9 5l6-3 7 7-3 6-10-10z"/><path d="M15 9l-4 4"/></svg>
+          <span class="sheet-title">SYARAT & KETENTUAN</span>
+        </div>
+        <button class="sheet-close" onclick="closeSnk()">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="sheet-content">
+        <div class="snk-card"><div class="snk-card-header"><div class="snk-badge">1</div><div class="snk-card-title">Tanggung Jawab Penggunaan</div></div><div class="snk-card-body">Aplikasi disediakan untuk tujuan edukasi dan riset. Segala bentuk penyalahgunaan menjadi tanggung jawab penuh pengguna. Pengembang tidak bertanggung jawab atas konsekuensi hukum maupun teknis yang timbul.</div></div>
+        <div class="snk-card"><div class="snk-card-header"><div class="snk-badge">2</div><div class="snk-card-title">Keamanan Akun</div></div><div class="snk-card-body">Setiap akun berada di bawah kendali mutlak pemiliknya. Staff, CS, dan Admin bukan penyimpan akun — tidak bisa memulihkan akses tanpa verifikasi resmi. Lupa password atau akun hilang bukan urusan staff kecuali melalui proses Live Admin dengan bukti kepemilikan.</div></div>
+        <div class="snk-card"><div class="snk-card-header"><div class="snk-badge">3</div><div class="snk-card-title">Larangan Redistribusi</div></div><div class="snk-card-body">Jester merupakan perangkat lunak gratis dan tertutup. Dilarang keras memperjualbelikan, menyewakan, ataupun mendistribusikan ulang aplikasi ini dalam bentuk apapun.</div></div>
+        <div class="snk-card"><div class="snk-card-header"><div class="snk-badge">4</div><div class="snk-card-title">Pelaporan Gangguan</div></div><div class="snk-card-body">Apabila menemui kendala teknis, galat, atau perilaku tak wajar, segera hubungi Customer Services melalui menu yang tersedia. Hindari melakukan perbaikan mandiri yang dapat memperparah kerusakan.</div></div>
+        <div class="snk-card"><div class="snk-card-header"><div class="snk-badge">5</div><div class="snk-card-title">Etika Penggunaan</div></div><div class="snk-card-body">Gunakan aplikasi secara bijak dan proporsional. Hindari tindakan yang berpotensi merugikan pihak lain atau melanggar ketentuan platform pihak ketiga.</div></div>
+        <div class="snk-card"><div class="snk-card-header"><div class="snk-badge">6</div><div class="snk-card-title">Larangan Share Kode Redeem</div></div><div class="snk-card-body">DILARANG SHARE KODE REDEEM DI DALAM APLIKASI ATAU GLOBAL CHAT. Kode redeem bersifat pribadi/transaksi resmi — menyebarluaskan di chat, profile, atau fitur lain dalam aplikasi termasuk pelanggaran dan dapat dikenai sanksi.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showMsg(id, text, type) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'msg-box ' + type;
+    }
+    function clearMsg(id) {
+      const el = document.getElementById(id);
+      el.textContent = '';
+      el.className = 'msg-box';
+    }
+
+    // ====== DATA USER ======
+    function getUsers() {
+      return JSON.parse(localStorage.getItem('jester_users') || '{}');
+    }
+    function saveUsers(users) {
+      localStorage.setItem('jester_users', JSON.stringify(users));
+    }
+
+    // ====== REGISTER (status pending) ======
+    function handleRegister() {
+      clearMsg('registerMsg');
+      const username = document.getElementById('regUsername').value.trim();
+      const password = document.getElementById('passReg').value;
+
+      if (username.length < 3 || /\s/.test(username)) {
+        showMsg('registerMsg', 'Username minimal 3 karakter dan tidak boleh mengandung spasi.', 'error');
+        return;
+      }
+      if (password.length < 6) {
+        showMsg('registerMsg', 'Password minimal 6 karakter.', 'error');
+        return;
+      }
+
+      const users = getUsers();
+      if (users[username]) {
+        showMsg('registerMsg', 'Username sudah terdaftar. Silakan gunakan yang lain.', 'error');
+        return;
+      }
+
+      // Simpan akun dengan status pending
+      users[username] = { password: password, status: 'pending' };
+      saveUsers(users);
+
+      showMsg('registerMsg', 'Pendaftaran berhasil! Akun menunggu persetujuan Admin.', 'success');
+
+      setTimeout(() => {
+        document.getElementById('regUsername').value = '';
+        document.getElementById('passReg').value = '';
+        clearMsg('registerMsg');
+        showPage('login');
+      }, 1500);
+    }
+
+    // ====== LOGIN (cek status approved) ======
+    function handleLogin() {
+      clearMsg('loginMsg');
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('passLogin').value;
+      const remember = document.getElementById('rememberMe').checked;
+
+      if (!username || !password) {
+        showMsg('loginMsg', 'Username dan password wajib diisi.', 'error');
+        return;
+      }
+
+      const users = getUsers();
+      const user = users[username];
+
+      if (!user) {
+        showMsg('loginMsg', 'Username tidak ditemukan. Silakan daftar terlebih dahulu.', 'error');
+        return;
+      }
+      if (user.password !== password) {
+        showMsg('loginMsg', 'Password salah. Silakan coba lagi.', 'error');
+        return;
+      }
+      if (user.status !== 'approved') {
+        showMsg('loginMsg', 'Akun Anda masih menunggu persetujuan Admin. Silakan coba lagi nanti.', 'warning');
+        return;
+      }
+
+      // Approved
+      if (remember) {
+        localStorage.setItem('jester_session', JSON.stringify({ username, loginAt: Date.now() }));
+      } else {
+        localStorage.removeItem('jester_session');
+      }
+      showMsg('loginMsg', 'Login berhasil! Selamat datang, ' + username + '.', 'success');
+    }
+
+    // ====== SESI TERSIMPAN ======
+    window.addEventListener('DOMContentLoaded', () => {
+      const session = JSON.parse(localStorage.getItem('jester_session') || 'null');
+      if (session) {
+        document.getElementById('loginUsername').value = session.username;
+        showMsg('loginMsg', 'Sesi tersimpan aktif untuk ' + session.username + '.', 'success');
+      }
+      renderAdmin();
+    });
+
+    // ====== TOGGLE PASSWORD ======
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const svg = btn.querySelector('svg');
+      if (input.type === "password") {
+        input.type = "text";
+        svg.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+      } else {
+        input.type = "password";
+        svg.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+      }
+    }
+
+    // ====== NAVIGASI ======
+    function showPage(page) {
+      ['loginPage', 'registerPage', 'adminPage'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      clearMsg('loginMsg');
+      clearMsg('registerMsg');
+
+      if (page === 'register') {
+        document.getElementById('registerPage').classList.remove('hidden');
+      } else if (page === 'admin') {
+        document.getElementById('adminPage').classList.remove('hidden');
+        renderAdmin();
+      } else {
+        document.getElementById('loginPage').classList.remove('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ====== ADMIN RENDER ======
+    function renderAdmin() {
+      const list = document.getElementById('adminUserList');
+      const users = getUsers();
+      list.innerHTML = '';
+
+      const entries = Object.entries(users);
+      if (entries.length === 0) {
+        list.innerHTML = '<div style="text-align:center;color:#888;font-size:13px;padding:20px;">Belum ada pengguna terdaftar.</div>';
+        return;
+      }
+
+      entries.forEach(([username, data]) => {
+        const isApproved = data.status === 'approved';
+        const item = document.createElement('div');
+        item.className = 'user-item';
+        item.innerHTML = `
+          <div class="user-info">
+            <strong>${username}</strong>
+            <span class="badge ${isApproved ? 'approved' : 'pending'}">${isApproved ? 'Disetujui' : 'Menunggu'}</span>
+          </div>
+          <div class="user-actions">
+            ${!isApproved ? `<button class="admin-btn" onclick="approveUser('${username}')">Setujui</button>` : ''}
+            <button class="admin-btn danger" onclick="deleteUser('${username}')">Hapus</button>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function approveUser(username) {
+      const users = getUsers();
+      if (users[username]) {
+        users[username].status = 'approved';
+        saveUsers(users);
+        renderAdmin();
+      }
+    }
+
+    function deleteUser(username) {
+      if (confirm('Hapus akun ' + username + '?')) {
+        const users = getUsers();
+        delete users[username];
+        saveUsers(users);
+        renderAdmin();
+      }
+    }
+
+    // ====== BUKA ADMIN DENGAN 3X KLIK JUDUL ======
+    let titleClickCount = 0;
+    let titleClickTimer = null;
+    document.getElementById('projectTitle').addEventListener('click', () => {
+      titleClickCount++;
+      clearTimeout(titleClickTimer);
+      if (titleClickCount === 3) {
+        titleClickCount = 0;
+        showPage('admin');
+      } else {
+        titleClickTimer = setTimeout(() => { titleClickCount = 0; }, 600);
+      }
+    });
+
+    // ====== MODAL S&K ======
+    function openSnk() {
+      document.getElementById('snkModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeSnk() {
+      document.getElementById('snkModal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    document.getElementById('snkModal').addEventListener('click', function(e) {
+      if (e.target === this) closeSnk();
+    });
+    document.getElementById('openSnkLink').addEventListener('click', function(e) {
+      e.preventDefault();
+      openSnk();
+    });
+  </script>
+</body>
+</html>
