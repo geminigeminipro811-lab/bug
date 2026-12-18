@@ -20,13 +20,14 @@
 
     html, body {
       width: 100%;
+      min-height: 100%;
       overflow-x: hidden;
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
+      background-color: #050505;
     }
 
     body {
-      background-color: #050505;
       background-image:
         radial-gradient(circle at 15% 20%, rgba(255,255,255,0.55) 0.8px, transparent 1.5px),
         radial-gradient(circle at 78% 12%, rgba(255,255,255,0.4) 0.8px, transparent 1.5px),
@@ -46,12 +47,12 @@
       align-items: flex-start;
       min-height: 100vh;
       min-height: 100dvh;
-      padding: 24px 14px 40px;
+      padding: max(18px, env(safe-area-inset-top)) 14px max(32px, env(safe-area-inset-bottom));
     }
 
     .mobile-wrapper {
       width: 100%;
-      max-width: 380px;
+      max-width: 390px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -62,10 +63,11 @@
       font-size: 26px;
       font-weight: 700;
       color: #ffffff;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       text-align: center;
       cursor: pointer;
       user-select: none;
+      line-height: 1.2;
     }
 
     .login-card {
@@ -73,7 +75,7 @@
       background-color: #1c1c1c;
       border: 1px solid #303030;
       border-radius: 22px;
-      padding: 24px 18px 26px;
+      padding: 22px 16px 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -81,34 +83,36 @@
     }
 
     .purple-bar {
-      width: 74px;
+      width: 72px;
       height: 5px;
       background-color: #8b3dff;
       border-radius: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .card-title {
       font-size: 19px;
       font-weight: 700;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+      line-height: 1.2;
     }
 
     .banner-img {
       width: 100%;
-      height: 140px;
+      height: 138px;
       border-radius: 18px;
       overflow: hidden;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       background: #12091f;
       border: 1px solid #3a2a4d;
+      flex-shrink: 0;
     }
 
     .banner-img img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 20%;
+      object-position: center 22%;
       display: block;
     }
 
@@ -116,7 +120,7 @@
       width: 100%;
       display: flex;
       flex-direction: column;
-      margin-bottom: 16px;
+      margin-bottom: 15px;
     }
 
     .form-label {
@@ -167,7 +171,7 @@
       color: #8c8c8c;
     }
 
-    /* Fix autofill agar tidak putih */
+    /* Fix autofill putih */
     .input-box input:-webkit-autofill,
     .input-box input:-webkit-autofill:hover,
     .input-box input:-webkit-autofill:focus,
@@ -197,7 +201,7 @@
       justify-content: space-between;
       align-items: center;
       margin-top: -2px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .toggle-label {
@@ -265,8 +269,8 @@
       justify-content: center;
       gap: 8px;
       cursor: pointer;
-      margin-top: 4px;
-      margin-bottom: 10px;
+      margin-top: 2px;
+      margin-bottom: 8px;
       border-top: 2px solid rgba(255,255,255,0.35);
       border-bottom: 2px solid rgba(0,0,0,0.25);
       box-shadow: 0 4px 15px rgba(139, 61, 255, 0.35);
@@ -286,7 +290,7 @@
       width: 100%;
       display: flex;
       align-items: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       margin-top: 8px;
     }
 
@@ -363,11 +367,12 @@
     }
 
     .footer {
-      margin-top: 18px;
+      margin-top: 16px;
       text-align: center;
       font-size: 12px;
-      line-height: 1.7;
+      line-height: 1.6;
       color: #9e9e9e;
+      padding-bottom: 10px;
     }
 
     .footer a {
@@ -392,7 +397,7 @@
       background-color: #1c1c1c;
       border: 1px solid #303030;
       border-radius: 22px;
-      padding: 22px 18px;
+      padding: 20px 16px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.8);
     }
 
@@ -400,7 +405,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       gap: 8px;
     }
 
@@ -413,7 +418,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 350px;
+      max-height: 340px;
       overflow-y: auto;
     }
 
@@ -486,6 +491,7 @@
       display: none;
       align-items: flex-end;
       justify-content: center;
+      padding-bottom: env(safe-area-inset-bottom);
     }
 
     .modal-overlay.active {
@@ -494,8 +500,8 @@
 
     .bottom-sheet {
       width: 100%;
-      max-width: 460px;
-      max-height: 88vh;
+      max-width: 440px;
+      max-height: 86vh;
       background-color: #121212;
       border-top-left-radius: 22px;
       border-top-right-radius: 22px;
@@ -524,7 +530,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 20px 16px;
+      padding: 12px 18px 14px;
       border-bottom: 1px solid #262626;
       flex-shrink: 0;
     }
@@ -546,7 +552,7 @@
     }
 
     .sheet-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       color: #fff;
       letter-spacing: 0.8px;
@@ -572,30 +578,30 @@
     }
 
     .sheet-content {
-      padding: 18px 16px 28px;
+      padding: 16px 14px 24px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .snk-card {
       background-color: #1e1e1e;
       border: 1px solid #383838;
       border-radius: 14px;
-      padding: 16px 16px 18px;
+      padding: 14px 14px 16px;
     }
 
     .snk-card-header {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .snk-badge {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 8px;
       background-color: #2a1447;
       border: 1px solid #6f2cd6;
@@ -609,16 +615,16 @@
     }
 
     .snk-card-title {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       color: #ffffff;
     }
 
     .snk-card-body {
       font-size: 13px;
-      line-height: 1.65;
+      line-height: 1.6;
       color: #c2c2c2;
-      padding-left: 40px;
+      padding-left: 38px;
     }
 
     @media (max-width: 380px) {
@@ -810,7 +816,6 @@
   </div>
 
   <script>
-    // ====== KONFIGURASI ADMIN ======
     const ADMIN_CREDENTIALS = {
       username: 'admin',
       password: 'admin123'
@@ -836,7 +841,6 @@
       localStorage.setItem('jester_users', JSON.stringify(users));
     }
 
-    // ====== REGISTER ======
     function handleRegister() {
       clearMsg('registerMsg');
       const username = document.getElementById('regUsername').value.trim();
@@ -870,7 +874,6 @@
       }, 1500);
     }
 
-    // ====== LOGIN USER ======
     function handleLogin() {
       clearMsg('loginMsg');
       const username = document.getElementById('loginUsername').value.trim();
@@ -906,7 +909,6 @@
       showMsg('loginMsg', 'Login berhasil! Selamat datang, ' + username + '.', 'success');
     }
 
-    // ====== LOGIN ADMIN ======
     function handleAdminLogin() {
       clearMsg('adminLoginMsg');
       const u = document.getElementById('adminUsername').value.trim();
@@ -937,7 +939,6 @@
       showPage('login');
     }
 
-    // ====== REQUEST ADMIN ======
     function requestAdmin() {
       if (sessionStorage.getItem('jester_admin_logged') === '1') {
         showPage('admin');
@@ -947,7 +948,6 @@
       }
     }
 
-    // ====== SESI TERSIMPAN ======
     window.addEventListener('DOMContentLoaded', () => {
       const session = JSON.parse(localStorage.getItem('jester_session') || 'null');
       if (session) {
@@ -956,7 +956,6 @@
       }
     });
 
-    // ====== TOGGLE PASSWORD ======
     function togglePassword(inputId, btn) {
       const input = document.getElementById(inputId);
       const svg = btn.querySelector('svg');
@@ -969,7 +968,6 @@
       }
     }
 
-    // ====== NAVIGASI ======
     function showPage(page) {
       ['loginPage', 'registerPage', 'adminLoginPage', 'adminPage'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
@@ -995,7 +993,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ====== ADMIN RENDER ======
     function renderAdmin() {
       const list = document.getElementById('adminUserList');
       const users = getUsers();
@@ -1043,7 +1040,6 @@
       }
     }
 
-    // ====== KLIK 3X JUDUL UNTUK ADMIN ======
     let titleClickCount = 0;
     let titleClickTimer = null;
     document.getElementById('projectTitle').addEventListener('click', () => {
@@ -1057,7 +1053,6 @@
       }
     });
 
-    // ====== MODAL S&K ======
     function openSnk() {
       document.getElementById('snkModal').classList.add('active');
       document.body.style.overflow = 'hidden';
@@ -1078,4 +1073,4 @@
     });
   </script>
 </body>
-</html>
+  </html>
