@@ -31,7 +31,13 @@
       --purple-3: #c056f5;
       --danger: #fb7185;
       --danger-bg: rgba(244, 63, 94, 0.14);
-      --danger-border: rgba(244, 63, 94, 0.35);
+      --danger-border: rgba(244, 63, 94, 0.36);
+      --warn: #fcd34d;
+      --warn-bg: rgba(245, 158, 11, 0.13);
+      --warn-border: rgba(245, 158, 11, 0.38);
+      --success: #34d399;
+      --success-bg: rgba(52, 211, 153, 0.13);
+      --success-border: rgba(52, 211, 153, 0.35);
       --sheet-bg: #141418;
       --sheet-card: #1c1c22;
       --sheet-border: rgba(255, 255, 255, 0.07);
@@ -55,7 +61,9 @@
 
     body {
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100dvh;
       overflow-x: hidden;
       background-image:
         radial-gradient(circle at 50% 24%, rgba(139, 61, 255, 0.16), transparent 52%),
@@ -143,17 +151,16 @@
       visibility: visible;
     }
 
-    /* ================= MAIN LAYOUT (LEBIH RAMPING & PAS DI LAYAR) ================= */
+    /* ================= MAIN LAYOUT (COMPACT & AMAN DI-SCROLL) ================= */
     .app-shell {
       position: relative;
       z-index: 1;
       width: 100%;
       max-width: 344px;
-      min-height: 100dvh;
-      padding: 16px 18px 18px;
+      margin: auto 0;
+      padding: 18px 18px 20px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
       opacity: 0;
       transform: translateY(8px);
       transition: opacity 0.4s ease, transform 0.4s ease;
@@ -174,7 +181,7 @@
       text-shadow: 0 2px 18px rgba(168, 85, 247, 0.25);
     }
 
-    /* ================= AUTH / DASHBOARD CARD (KECIL & COMPACT) ================= */
+    /* ================= AUTH / DASHBOARD CARD ================= */
     .auth-card {
       background-color: var(--bg-card);
       backdrop-filter: blur(8px);
@@ -253,18 +260,22 @@
       box-shadow: inset 0 0 22px rgba(8, 3, 15, 0.55);
     }
 
-    /* ================= FORM ================= */
+    /* ================= FORM & NOTICES ================= */
     .form-group {
       margin-bottom: 10px;
     }
 
-    .form-group.register-only {
+    .register-only {
       display: none;
     }
 
     .auth-card.register-mode .register-only {
       display: block;
       animation: fadeSlide 0.25s ease;
+    }
+
+    .auth-card.register-mode .approval-notice.register-only {
+      display: flex;
     }
 
     @keyframes fadeSlide {
@@ -276,6 +287,27 @@
         opacity: 1;
         transform: translateY(0);
       }
+    }
+
+    .approval-notice {
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 11px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background-color: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .approval-notice svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      margin-top: 1px;
     }
 
     .form-label {
@@ -371,7 +403,19 @@
       color: #fecdd3;
       font-size: 11.5px;
       font-weight: 500;
-      line-height: 1.4;
+      line-height: 1.42;
+    }
+
+    .form-alert.warning {
+      background-color: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: #fde68a;
+    }
+
+    .form-alert.success {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: #a7f3d0;
     }
 
     .form-alert.show {
@@ -649,29 +693,29 @@
     .session-panel {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       animation: fadeSlide 0.28s ease;
     }
 
     .profile-box {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       background-color: var(--bg-input);
       border: 1px solid var(--border-input);
       border-radius: 12px;
-      padding: 11px 12px;
+      padding: 10px 12px;
     }
 
     .avatar-badge {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
       background: linear-gradient(135deg, #6d28d9, #a855f7);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       color: #ffffff;
       flex-shrink: 0;
@@ -684,13 +728,32 @@
       flex: 1;
     }
 
+    .profile-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .profile-name {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #f4f4f6;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .role-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      color: #d8b4fe;
+      flex-shrink: 0;
     }
 
     .status-pill {
@@ -723,7 +786,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 9px 0;
+      padding: 8px 0;
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       font-size: 11.5px;
     }
@@ -740,6 +803,224 @@
       color: #e4e4e7;
       font-weight: 600;
       text-align: right;
+    }
+
+    /* ================= PANEL PERSETUJUAN ADMIN ================= */
+    .admin-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 11px;
+      border-radius: 12px;
+      background-color: var(--bg-input);
+      border: 1px solid rgba(168, 85, 247, 0.22);
+    }
+
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .admin-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e9d5ff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .admin-title svg {
+      width: 14px;
+      height: 14px;
+      color: #c084fc;
+    }
+
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .stat-card {
+      background: #1c1c23;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 9px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #f4f4f6;
+    }
+
+    .stat-card.pending .stat-num { color: #fcd34d; }
+    .stat-card.approved .stat-num { color: #6ee7b7; }
+    .stat-card.rejected .stat-num { color: #fda4af; }
+
+    .stat-label {
+      margin-top: 2px;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #9e9ea7;
+    }
+
+    .filter-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: #0f0f13;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 9px;
+      padding: 3px;
+    }
+
+    .filter-tab {
+      background: transparent;
+      border: none;
+      color: #9e9ea7;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 5px 2px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .filter-tab.active {
+      background: rgba(168, 85, 247, 0.25);
+      color: #f3e8ff;
+    }
+
+    .admin-user-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding-right: 2px;
+      scrollbar-width: thin;
+      scrollbar-color: #3f3f4c transparent;
+    }
+
+    .admin-user-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .admin-user-list::-webkit-scrollbar-thumb {
+      background: #3f3f4c;
+      border-radius: 999px;
+    }
+
+    .admin-user-item {
+      background: #1a1a21;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .user-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .user-item-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f4f4f6;
+      word-break: break-all;
+    }
+
+    .user-item-date {
+      font-size: 10px;
+      color: #8f8f99;
+      margin-top: 2px;
+    }
+
+    .user-status-chip {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .user-status-chip.pending {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
+    }
+
+    .user-status-chip.approved {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: #6ee7b7;
+    }
+
+    .user-status-chip.rejected {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: #fda4af;
+    }
+
+    .user-item-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      flex: 1;
+      height: 29px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: filter 0.16s ease, transform 0.12s ease;
+    }
+
+    .mini-btn:active {
+      transform: scale(0.97);
+    }
+
+    .mini-btn.approve {
+      background: rgba(52, 211, 153, 0.18);
+      border-color: rgba(52, 211, 153, 0.4);
+      color: #6ee7b7;
+    }
+
+    .mini-btn.reject {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    .mini-btn.delete {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: #fda4af;
+    }
+
+    .admin-empty {
+      text-align: center;
+      font-size: 11px;
+      color: #8f8f99;
+      padding: 16px 8px;
+      border: 1px dashed rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
     }
 
     .session-actions {
@@ -1011,6 +1292,7 @@
       border-radius: 11px;
       font-size: 12px;
       font-weight: 600;
+      line-height: 1.4;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
       display: flex;
       align-items: center;
@@ -1021,6 +1303,12 @@
     .toast.error {
       background: #29181d;
       border-color: rgba(244, 63, 94, 0.45);
+    }
+
+    .toast.warning {
+      background: #2b2113;
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fde68a;
     }
 
     .toast.success {
@@ -1100,6 +1388,15 @@
       <!-- FORM LOGIN / DAFTAR -->
       <form id="authForm" novalidate>
         <div class="form-alert" id="formAlert" role="alert"></div>
+
+        <!-- Pemberitahuan khusus mode Daftar -->
+        <div class="approval-notice register-only">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15.5 14"></polyline>
+          </svg>
+          <span>Akun baru tidak langsung aktif. Setelah mendaftar, kamu harus <strong>menunggu persetujuan admin</strong> sebelum bisa login.</span>
+        </div>
 
         <div class="form-group">
           <label class="form-label" for="username">Username</label>
@@ -1212,15 +1509,18 @@
         </button>
       </form>
 
-      <!-- PANEL SESI AKTIF (Setelah Login) -->
+      <!-- PANEL SESI AKTIF / PANEL ADMIN -->
       <div class="session-panel hidden" id="sessionPanel">
         <div class="profile-box">
           <div class="avatar-badge" id="profileAvatar">U</div>
           <div class="profile-meta">
-            <div class="profile-name" id="profileUsername">@user</div>
+            <div class="profile-name-row">
+              <div class="profile-name" id="profileUsername">@user</div>
+              <span class="role-badge hidden" id="roleBadge">Admin</span>
+            </div>
             <div class="status-pill">
               <span class="status-dot"></span>
-              <span>Sesi Aktif</span>
+              <span id="statusText">Akun Disetujui</span>
             </div>
           </div>
         </div>
@@ -1238,6 +1538,43 @@
             <span class="info-key">Akun Dibuat</span>
             <span class="info-val" id="sessionCreatedAt">-</span>
           </div>
+        </div>
+
+        <!-- Panel Persetujuan Pendaftar (Khusus Admin) -->
+        <div class="admin-panel hidden" id="adminPanel">
+          <div class="admin-header">
+            <div class="admin-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+              <span>Persetujuan Akun</span>
+            </div>
+          </div>
+
+          <div class="admin-stats">
+            <div class="stat-card pending">
+              <div class="stat-num" id="statPending">0</div>
+              <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card approved">
+              <div class="stat-num" id="statApproved">0</div>
+              <div class="stat-label">Disetujui</div>
+            </div>
+            <div class="stat-card rejected">
+              <div class="stat-num" id="statRejected">0</div>
+              <div class="stat-label">Ditolak</div>
+            </div>
+          </div>
+
+          <div class="filter-tabs" role="tablist">
+            <button type="button" class="filter-tab active" data-admin-filter="pending">Pending</button>
+            <button type="button" class="filter-tab" data-admin-filter="approved">Aktif</button>
+            <button type="button" class="filter-tab" data-admin-filter="rejected">Ditolak</button>
+            <button type="button" class="filter-tab" data-admin-filter="all">Semua</button>
+          </div>
+
+          <div class="admin-user-list" id="adminUserList"></div>
         </div>
 
         <div class="session-actions">
@@ -1431,7 +1768,7 @@
     </div>
   </div>
 
-  <!-- Modal: KONFIRMASI HAPUS AKUN -->
+  <!-- Modal: KONFIRMASI HAPUS AKUN (Self / Oleh Admin) -->
   <div class="modal-backdrop" id="deleteAccModal" aria-hidden="true">
     <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="deleteAccTitle">
       <div class="sheet-handle"></div>
@@ -1454,7 +1791,7 @@
 
       <div class="sheet-body">
         <p class="modal-desc">
-          Akun <strong id="deleteTargetName" style="color: #f4f4f6;">-</strong> beserta sesi aktifnya akan dihapus permanen dari penyimpanan browser ini. Tindakan ini tidak dapat dibatalkan.
+          Akun <strong id="deleteTargetName" style="color: #f4f4f6;">-</strong> <span id="deleteDescSuffix">beserta sesi aktifnya akan dihapus permanen dari penyimpanan browser ini. Tindakan ini tidak dapat dibatalkan.</span>
         </p>
         <div class="modal-actions">
           <button type="button" class="btn-danger" id="confirmDeleteAccBtn">Ya, Hapus Akun</button>
@@ -1466,7 +1803,7 @@
 
   <script>
     // =========================================================================
-    // FALLBACK OTOMATIS BANNER WEBP (Jika parameter ?preview=true gagal dimuat)
+    // FALLBACK OTOMATIS BANNER WEBP
     // =========================================================================
     const bannerImg = document.getElementById('bannerImg');
     let triedNoPreview = false;
@@ -1482,7 +1819,7 @@
     }
 
     // =========================================================================
-    // ANIMASI BINTIK-BINTIK LATAR BELAKANG PENUH (60FPS, RINGAN DI HP)
+    // ANIMASI BINTIK-BINTIK LATAR BELAKANG PENUH
     // =========================================================================
     (() => {
       const bgCanvas = document.getElementById('bgParticleCanvas');
@@ -1492,11 +1829,11 @@
       let dots = [];
 
       const DOT_COLORS = [
-        [216, 180, 254], // ungu terang
-        [168, 85, 247],  // ungu elektrik
-        [192, 132, 252], // violet lembut
-        [232, 121, 249], // magenta ungu
-        [255, 255, 255]  // putih bintang
+        [216, 180, 254],
+        [168, 85, 247],
+        [192, 132, 252],
+        [232, 121, 249],
+        [255, 255, 255]
       ];
 
       function spawnDot(randomY = false) {
@@ -1551,13 +1888,11 @@
           const alpha = Math.min(1, d.baseAlpha * twinkle);
           const [r, g, b] = d.rgb;
 
-          // Halo lembut (lebih ringan daripada shadowBlur di browser HP)
           bgCtx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha * 0.22})`;
           bgCtx.beginPath();
           bgCtx.arc(d.x, d.y, d.r * 2.7, 0, Math.PI * 2);
           bgCtx.fill();
 
-          // Inti bintik tajam
           bgCtx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
           bgCtx.beginPath();
           bgCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
@@ -1572,13 +1907,18 @@
     })();
 
     // =========================================================================
-    // AUTH SERVICE (Penyimpanan lokal browser — ganti fungsi ini jika memakai
-    // backend/API seperti Firebase, Supabase, atau REST API sendiri)
+    // AUTH SERVICE DENGAN SISTEM PERSETUJUAN ADMIN (LOCALSTORAGE)
     // =========================================================================
     const AuthService = (() => {
       const USERS_KEY = 'jester_users_v1';
       const SESSION_KEY = 'jester_session_v1';
       const REMEMBERED_USER_KEY = 'jester_remembered_user_v1';
+
+      // Akun admin default (khusus demo lokal di browser — segera ganti lewat Ganti Password).
+      // Untuk sistem lintas perangkat yang benar-benar aman, hubungkan AuthService ke backend/API.
+      const DEFAULT_ADMIN_USERNAME = 'admin';
+      const DEFAULT_ADMIN_PASSWORD = 'admin123';
+      const RESERVED_USERNAMES = new Set(['admin', 'administrator', 'root', 'system']);
 
       function readJSON(storage, key, fallback) {
         try {
@@ -1593,9 +1933,25 @@
         storage.setItem(key, JSON.stringify(value));
       }
 
+      function normalizeUser(user) {
+        if (!user || !user.usernameLower) return null;
+        const isAdmin = user.role === 'admin' || user.usernameLower === DEFAULT_ADMIN_USERNAME;
+        const validStatus = ['pending', 'approved', 'rejected'].includes(user.status)
+          ? user.status
+          : (isAdmin ? 'approved' : 'pending');
+        return {
+          ...user,
+          role: isAdmin ? 'admin' : 'user',
+          status: isAdmin ? 'approved' : validStatus,
+          reviewedAt: user.reviewedAt || null,
+          reviewedBy: user.reviewedBy || null
+        };
+      }
+
       function loadUsers() {
         const list = readJSON(localStorage, USERS_KEY, []);
-        return Array.isArray(list) ? list : [];
+        if (!Array.isArray(list)) return [];
+        return list.map(normalizeUser).filter(Boolean);
       }
 
       function saveUsers(users) {
@@ -1654,6 +2010,39 @@
         return safeEqual(computed, user.passwordHash);
       }
 
+      async function init() {
+        const rawList = readJSON(localStorage, USERS_KEY, []);
+        let users = Array.isArray(rawList) ? rawList.map(normalizeUser).filter(Boolean) : [];
+        let changed = JSON.stringify(rawList) !== JSON.stringify(users);
+
+        // Jika belum ada akun admin sama sekali, buat akun admin default.
+        // Jika sebelumnya user sudah mendaftarkan "admin", akun itu otomatis dipromosikan menjadi admin dengan password lamanya.
+        if (!users.some((u) => u.role === 'admin')) {
+          const salt = generateRandomHex(16);
+          const passwordHash = await hashPassword(DEFAULT_ADMIN_PASSWORD, salt);
+          users.unshift({
+            username: DEFAULT_ADMIN_USERNAME,
+            usernameLower: DEFAULT_ADMIN_USERNAME,
+            role: 'admin',
+            status: 'approved',
+            passwordHash,
+            salt,
+            createdAt: new Date().toISOString(),
+            reviewedAt: new Date().toISOString(),
+            reviewedBy: 'system'
+          });
+          changed = true;
+        }
+
+        if (changed) {
+          try {
+            saveUsers(users);
+          } catch {
+            // Abaikan jika storage penuh saat inisialisasi
+          }
+        }
+      }
+
       function clearSession() {
         localStorage.removeItem(SESSION_KEY);
         sessionStorage.removeItem(SESSION_KEY);
@@ -1688,6 +2077,13 @@
           clearSession();
           return null;
         }
+
+        // Pastikan sesi akun yang belum disetujui / ditolak langsung dihentikan
+        if (user.role !== 'admin' && user.status !== 'approved') {
+          clearSession();
+          return { invalidated: true, status: user.status, username: user.username };
+        }
+
         return { session, user };
       }
 
@@ -1699,13 +2095,21 @@
         }
       }
 
+      function isReservedUsername(username) {
+        return RESERVED_USERNAMES.has(username.trim().toLowerCase());
+      }
+
       async function register(username, password) {
         const clean = username.trim();
         const lower = clean.toLowerCase();
-        const users = loadUsers();
 
+        if (isReservedUsername(clean)) {
+          return { ok: false, field: 'username', message: 'Username ini dicadangkan untuk sistem.' };
+        }
+
+        const users = loadUsers();
         if (users.some((u) => u.usernameLower === lower)) {
-          return { ok: false, field: 'username', message: 'Username sudah terdaftar. Silakan pilih username lain.' };
+          return { ok: false, field: 'username', message: 'Username sudah terdaftar atau sedang menunggu persetujuan.' };
         }
 
         const salt = generateRandomHex(16);
@@ -1713,9 +2117,13 @@
         const newUser = {
           username: clean,
           usernameLower: lower,
+          role: 'user',
+          status: 'pending',
           passwordHash,
           salt,
-          createdAt: new Date().toISOString()
+          createdAt: new Date().toISOString(),
+          reviewedAt: null,
+          reviewedBy: null
         };
 
         users.push(newUser);
@@ -1725,24 +2133,40 @@
           return { ok: false, message: 'Gagal menyimpan akun karena penyimpanan browser penuh.' };
         }
 
+        // Sengaja TIDAK membuat sesi — harus disetujui admin dulu
         return { ok: true, user: newUser };
       }
 
       async function login(username, password, remember) {
         const users = loadUsers();
-        if (users.length === 0) {
-          return { ok: false, message: 'Belum ada akun terdaftar. Klik Daftar untuk membuat akun baru.' };
-        }
-
         const lower = username.trim().toLowerCase();
         const user = users.find((u) => u.usernameLower === lower);
+
         if (!user) {
-          return { ok: false, message: 'Username atau password salah.' };
+          return { ok: false, tone: 'error', message: 'Username atau password salah.' };
         }
 
         const valid = await verifyPassword(password, user);
         if (!valid) {
-          return { ok: false, message: 'Username atau password salah.' };
+          return { ok: false, tone: 'error', message: 'Username atau password salah.' };
+        }
+
+        // Cek status persetujuan admin setelah password diverifikasi
+        if (user.role !== 'admin') {
+          if (user.status === 'pending') {
+            return {
+              ok: false,
+              tone: 'warning',
+              message: `Akun @${user.username} masih menunggu persetujuan admin. Kamu belum bisa login sebelum akun diaktifkan.`
+            };
+          }
+          if (user.status === 'rejected') {
+            return {
+              ok: false,
+              tone: 'error',
+              message: `Pendaftaran akun @${user.username} ditolak oleh admin. Hubungi admin untuk informasi lebih lanjut.`
+            };
+          }
         }
 
         const session = saveSession(user, remember);
@@ -1770,25 +2194,72 @@
         return { ok: true };
       }
 
-      function deleteAccount(usernameLower) {
-        const users = loadUsers().filter((u) => u.usernameLower !== usernameLower);
+      function listMemberAccounts() {
+        return loadUsers()
+          .filter((u) => u.role !== 'admin')
+          .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      }
+
+      function setMemberStatus(adminUser, targetUsernameLower, status) {
+        if (!adminUser || adminUser.role !== 'admin') {
+          return { ok: false, message: 'Akses ditolak.' };
+        }
+        if (!['approved', 'rejected', 'pending'].includes(status)) {
+          return { ok: false, message: 'Status tidak valid.' };
+        }
+        const users = loadUsers();
+        const idx = users.findIndex((u) => u.usernameLower === targetUsernameLower);
+        if (idx === -1) return { ok: false, message: 'Akun tidak ditemukan.' };
+        if (users[idx].role === 'admin') {
+          return { ok: false, message: 'Status akun admin tidak bisa diubah.' };
+        }
+        users[idx].status = status;
+        users[idx].reviewedAt = new Date().toISOString();
+        users[idx].reviewedBy = adminUser.username;
         saveUsers(users);
-        if (getRememberedUsername().toLowerCase() === usernameLower) {
+        return { ok: true, user: users[idx] };
+      }
+
+      function deleteAccount(targetUsernameLower, actorUser = null) {
+        const users = loadUsers();
+        const target = users.find((u) => u.usernameLower === targetUsernameLower);
+        if (!target) return { ok: false, message: 'Akun tidak ditemukan.' };
+        if (target.role === 'admin') {
+          return { ok: false, message: 'Akun admin utama tidak dapat dihapus.' };
+        }
+        if (actorUser && actorUser.role !== 'admin' && actorUser.usernameLower !== targetUsernameLower) {
+          return { ok: false, message: 'Akses ditolak.' };
+        }
+
+        const remaining = users.filter((u) => u.usernameLower !== targetUsernameLower);
+        saveUsers(remaining);
+
+        if (getRememberedUsername().toLowerCase() === targetUsernameLower) {
           localStorage.removeItem(REMEMBERED_USER_KEY);
         }
-        clearSession();
+
+        const activeSession = readJSON(localStorage, SESSION_KEY, null) || readJSON(sessionStorage, SESSION_KEY, null);
+        if (activeSession && activeSession.usernameLower === targetUsernameLower) {
+          clearSession();
+        }
+        return { ok: true, username: target.username };
       }
 
       return {
+        init,
         getActiveSession,
         getRememberedUsername,
         register,
         login,
         logout: clearSession,
         changePassword,
+        listMemberAccounts,
+        setMemberStatus,
         deleteAccount
       };
     })();
+
+    const authInitPromise = AuthService.init();
 
     // =========================================================================
     // KONSTANTA & HELPERS UI
@@ -1809,6 +2280,10 @@
     const cardHeading = document.getElementById('cardHeading');
     const authForm = document.getElementById('authForm');
     const sessionPanel = document.getElementById('sessionPanel');
+    const adminPanel = document.getElementById('adminPanel');
+    const roleBadge = document.getElementById('roleBadge');
+    const statusText = document.getElementById('statusText');
+    const openDeleteAccBtn = document.getElementById('openDeleteAccBtn');
 
     const formAlert = document.getElementById('formAlert');
     const usernameInput = document.getElementById('username');
@@ -1826,6 +2301,8 @@
     let isRegister = false;
     let isSubmitting = false;
     let currentAuth = null;
+    let adminFilter = 'pending';
+    let pendingDelete = null; // { mode: 'self' | 'admin', usernameLower, username }
 
     function showToast(message, type = 'info') {
       const toast = document.createElement('div');
@@ -1835,7 +2312,7 @@
       setTimeout(() => {
         toast.classList.add('hide');
         setTimeout(() => toast.remove(), 240);
-      }, 2900);
+      }, 3200);
     }
 
     function setLoading(show, text = 'Memverifikasi sesi...') {
@@ -1861,9 +2338,15 @@
       }
     }
 
-    function setAlert(el, message) {
-      el.textContent = message || '';
-      el.classList.toggle('show', Boolean(message));
+    function setAlert(el, message, tone = 'error') {
+      el.classList.remove('warning', 'success', 'show');
+      if (!message) {
+        el.textContent = '';
+        return;
+      }
+      el.textContent = message;
+      if (tone === 'warning' || tone === 'success') el.classList.add(tone);
+      el.classList.add('show');
     }
 
     function clearAuthErrors() {
@@ -1999,7 +2482,148 @@
     animateParticles();
 
     // =========================================================================
-    // PERPINDAHAN TAMPILAN: LOGIN / DAFTAR / SESI AKTIF
+    // PANEL ADMIN RENDERER (AMAN TANPA INNERHTML DATA USER)
+    // =========================================================================
+    function renderAdminPanel() {
+      if (!currentAuth || currentAuth.user.role !== 'admin') return;
+
+      const members = AuthService.listMemberAccounts();
+      const pendingCount = members.filter((u) => u.status === 'pending').length;
+      const approvedCount = members.filter((u) => u.status === 'approved').length;
+      const rejectedCount = members.filter((u) => u.status === 'rejected').length;
+
+      document.getElementById('statPending').textContent = pendingCount;
+      document.getElementById('statApproved').textContent = approvedCount;
+      document.getElementById('statRejected').textContent = rejectedCount;
+
+      document.querySelectorAll('[data-admin-filter]').forEach((tab) => {
+        tab.classList.toggle('active', tab.getAttribute('data-admin-filter') === adminFilter);
+      });
+
+      const listEl = document.getElementById('adminUserList');
+      listEl.textContent = '';
+
+      const filtered = adminFilter === 'all'
+        ? members
+        : members.filter((u) => u.status === adminFilter);
+
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'admin-empty';
+        const labels = {
+          pending: 'Belum ada akun menunggu persetujuan.',
+          approved: 'Belum ada akun yang disetujui.',
+          rejected: 'Belum ada akun yang ditolak.',
+          all: 'Belum ada pendaftar.'
+        };
+        empty.textContent = labels[adminFilter] || 'Tidak ada data.';
+        listEl.appendChild(empty);
+        return;
+      }
+
+      const statusLabels = {
+        pending: 'Menunggu',
+        approved: 'Disetujui',
+        rejected: 'Ditolak'
+      };
+
+      filtered.forEach((member) => {
+        const item = document.createElement('div');
+        item.className = 'admin-user-item';
+
+        const top = document.createElement('div');
+        top.className = 'user-item-top';
+
+        const meta = document.createElement('div');
+        const nameEl = document.createElement('div');
+        nameEl.className = 'user-item-name';
+        nameEl.textContent = `@${member.username}`;
+        const dateEl = document.createElement('div');
+        dateEl.className = 'user-item-date';
+        dateEl.textContent = `Daftar: ${formatDateTime(member.createdAt)}`;
+        meta.appendChild(nameEl);
+        meta.appendChild(dateEl);
+
+        const chip = document.createElement('span');
+        chip.className = `user-status-chip ${member.status}`;
+        chip.textContent = statusLabels[member.status] || member.status;
+
+        top.appendChild(meta);
+        top.appendChild(chip);
+        item.appendChild(top);
+
+        const actions = document.createElement('div');
+        actions.className = 'user-item-actions';
+
+        if (member.status !== 'approved') {
+          const approveBtn = document.createElement('button');
+          approveBtn.type = 'button';
+          approveBtn.className = 'mini-btn approve';
+          approveBtn.textContent = 'Setujui';
+          approveBtn.addEventListener('click', () => {
+            const res = AuthService.setMemberStatus(currentAuth.user, member.usernameLower, 'approved');
+            if (res.ok) {
+              showToast(`Akun @${member.username} disetujui dan sudah bisa login.`, 'success');
+              renderAdminPanel();
+            } else {
+              showToast(res.message, 'error');
+            }
+          });
+          actions.appendChild(approveBtn);
+        }
+
+        if (member.status !== 'rejected') {
+          const rejectBtn = document.createElement('button');
+          rejectBtn.type = 'button';
+          rejectBtn.className = 'mini-btn reject';
+          rejectBtn.textContent = member.status === 'approved' ? 'Bekukan' : 'Tolak';
+          rejectBtn.addEventListener('click', () => {
+            const res = AuthService.setMemberStatus(currentAuth.user, member.usernameLower, 'rejected');
+            if (res.ok) {
+              showToast(
+                member.status === 'approved'
+                  ? `Akses @${member.username} dibekukan.`
+                  : `Pendaftaran @${member.username} ditolak.`,
+                'warning'
+              );
+              renderAdminPanel();
+            } else {
+              showToast(res.message, 'error');
+            }
+          });
+          actions.appendChild(rejectBtn);
+        }
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'mini-btn delete';
+        delBtn.textContent = 'Hapus';
+        delBtn.addEventListener('click', () => {
+          pendingDelete = {
+            mode: 'admin',
+            usernameLower: member.usernameLower,
+            username: member.username
+          };
+          document.getElementById('deleteTargetName').textContent = `@${member.username}`;
+          document.getElementById('deleteDescSuffix').textContent = 'akan dihapus permanen dari daftar pengguna. Tindakan ini tidak dapat dibatalkan.';
+          openModal('deleteAccModal');
+        });
+        actions.appendChild(delBtn);
+
+        item.appendChild(actions);
+        listEl.appendChild(item);
+      });
+    }
+
+    document.querySelectorAll('[data-admin-filter]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        adminFilter = tab.getAttribute('data-admin-filter');
+        renderAdminPanel();
+      });
+    });
+
+    // =========================================================================
+    // PERPINDAHAN TAMPILAN: LOGIN / DAFTAR / SESI AKTIF / PANEL ADMIN
     // =========================================================================
     function applyAuthMode(registerMode) {
       isRegister = registerMode;
@@ -2008,7 +2632,7 @@
 
       authCard.classList.toggle('register-mode', isRegister);
       cardHeading.textContent = isRegister ? 'Daftar' : 'Login';
-      submitBtnText.textContent = isRegister ? 'Daftar Akun' : 'Login';
+      submitBtnText.textContent = isRegister ? 'Kirim Pendaftaran' : 'Login';
       switchBtnText.textContent = isRegister ? 'Kembali ke Login' : 'Daftar';
       switchBtnIcon.innerHTML = isRegister ? ARROW_LEFT_SVG : USER_PLUS_SVG;
       rememberRow.style.display = isRegister ? 'none' : 'flex';
@@ -2020,23 +2644,37 @@
     function renderSessionView(authData) {
       currentAuth = authData;
       const { user, session } = authData;
+      const isAdmin = user.role === 'admin';
+
       authForm.classList.add('hidden');
       sessionPanel.classList.remove('hidden');
       authCard.classList.remove('register-mode');
-      cardHeading.textContent = 'Sesi Aktif';
+      cardHeading.textContent = isAdmin ? 'Panel Admin' : 'Sesi Aktif';
 
       document.getElementById('profileAvatar').textContent = user.username.charAt(0).toUpperCase();
       document.getElementById('profileUsername').textContent = `@${user.username}`;
+      roleBadge.classList.toggle('hidden', !isAdmin);
+      statusText.textContent = isAdmin ? 'Administrator Aktif' : 'Akun Disetujui';
+
       document.getElementById('sessionTypeLabel').textContent = session.remember
         ? 'Tersimpan (Simpan login)'
         : 'Sementara (tab ini)';
       document.getElementById('sessionLoginAt').textContent = formatDateTime(session.loginAt);
       document.getElementById('sessionCreatedAt').textContent = formatDateTime(user.createdAt);
+
+      adminPanel.classList.toggle('hidden', !isAdmin);
+      openDeleteAccBtn.classList.toggle('hidden', isAdmin);
+
+      if (isAdmin) {
+        adminFilter = 'pending';
+        renderAdminPanel();
+      }
     }
 
     function renderAuthView() {
       currentAuth = null;
       sessionPanel.classList.add('hidden');
+      adminPanel.classList.add('hidden');
       authForm.classList.remove('hidden');
       applyAuthMode(false);
 
@@ -2132,16 +2770,17 @@
       isSubmitting = true;
       submitBtn.disabled = true;
       switchModeBtn.disabled = true;
-      setLoading(true, isRegister ? 'Mendaftarkan akun...' : 'Memverifikasi sesi...');
+      setLoading(true, isRegister ? 'Mengirim pendaftaran...' : 'Memverifikasi sesi...');
 
       try {
-        await delay(650);
+        await authInitPromise;
+        await delay(600);
 
         if (isRegister) {
           const result = await AuthService.register(user, pass);
           if (!result.ok) {
             if (result.field) setFieldError(result.field, result.message);
-            else setAlert(formAlert, result.message);
+            else setAlert(formAlert, result.message, 'error');
             triggerShake();
             return;
           }
@@ -2149,13 +2788,17 @@
           applyAuthMode(false);
           usernameInput.value = result.user.username;
           passwordInput.value = '';
-          rememberToggle.checked = true;
-          passwordInput.focus();
-          showToast(`Akun "${result.user.username}" berhasil dibuat! Silakan login.`, 'success');
+          rememberToggle.checked = false;
+          setAlert(
+            formAlert,
+            `Pendaftaran @${result.user.username} berhasil dikirim! Akun sedang menunggu persetujuan admin dan belum bisa digunakan untuk login.`,
+            'warning'
+          );
+          showToast(`@${result.user.username} terdaftar (menunggu persetujuan admin).`, 'warning');
         } else {
           const result = await AuthService.login(user, pass, rememberToggle.checked);
           if (!result.ok) {
-            setAlert(formAlert, result.message);
+            setAlert(formAlert, result.message, result.tone || 'error');
             triggerShake();
             return;
           }
@@ -2165,7 +2808,7 @@
           showToast(`Selamat datang, ${result.user.username}!`, 'success');
         }
       } catch {
-        setAlert(formAlert, 'Terjadi kendala saat memproses autentikasi. Coba lagi.');
+        setAlert(formAlert, 'Terjadi kendala saat memproses autentikasi. Coba lagi.', 'error');
         triggerShake();
       } finally {
         isSubmitting = false;
@@ -2237,11 +2880,11 @@
       savePassBtn.disabled = true;
       setLoading(true, 'Menyimpan password...');
       try {
-        await delay(500);
+        await delay(450);
         const res = await AuthService.changePassword(currentAuth.user.usernameLower, oldPass, newPass);
         if (!res.ok) {
           if (res.field) setFieldError(res.field, res.message);
-          else setAlert(changePassAlert, res.message);
+          else setAlert(changePassAlert, res.message, 'error');
           return;
         }
         closeModal('changePassModal');
@@ -2252,23 +2895,42 @@
       }
     });
 
-    document.getElementById('openDeleteAccBtn').addEventListener('click', () => {
-      if (!currentAuth) return;
+    openDeleteAccBtn.addEventListener('click', () => {
+      if (!currentAuth || currentAuth.user.role === 'admin') return;
+      pendingDelete = {
+        mode: 'self',
+        usernameLower: currentAuth.user.usernameLower,
+        username: currentAuth.user.username
+      };
       document.getElementById('deleteTargetName').textContent = `@${currentAuth.user.username}`;
+      document.getElementById('deleteDescSuffix').textContent = 'beserta sesi aktifnya akan dihapus permanen dari penyimpanan browser ini. Tindakan ini tidak dapat dibatalkan.';
       openModal('deleteAccModal');
     });
 
     document.getElementById('confirmDeleteAccBtn').addEventListener('click', () => {
-      if (!currentAuth) return;
-      const deletedName = currentAuth.user.username;
-      AuthService.deleteAccount(currentAuth.user.usernameLower);
+      if (!pendingDelete || !currentAuth) return;
+      const target = pendingDelete;
+      pendingDelete = null;
+
+      const res = AuthService.deleteAccount(target.usernameLower, currentAuth.user);
       closeModal('deleteAccModal');
-      renderAuthView();
-      showToast(`Akun "${deletedName}" telah dihapus.`, 'info');
+
+      if (!res.ok) {
+        showToast(res.message, 'error');
+        return;
+      }
+
+      if (target.mode === 'self') {
+        renderAuthView();
+        showToast(`Akun @${res.username} telah dihapus.`, 'info');
+      } else {
+        renderAdminPanel();
+        showToast(`Akun @${res.username} dihapus oleh admin.`, 'info');
+      }
     });
 
     // =========================================================================
-    // MODAL HELPER (S&K, Ganti Password, Hapus Akun)
+    // MODAL HELPER
     // =========================================================================
     function openModal(id) {
       const modal = document.getElementById(id);
@@ -2312,13 +2974,27 @@
     // =========================================================================
     let splashDone = false;
 
-    function finishSplash() {
+    async function finishSplash() {
       if (splashDone) return;
       splashDone = true;
 
+      await authInitPromise;
+
       const active = AuthService.getActiveSession();
-      if (active) renderSessionView(active);
-      else renderAuthView();
+      if (active && active.invalidated) {
+        renderAuthView();
+        setAlert(
+          formAlert,
+          active.status === 'rejected'
+            ? `Sesi @${active.username} dihentikan karena akun ditolak/dibekukan admin.`
+            : `Sesi @${active.username} dihentikan. Akun menunggu persetujuan admin sebelum bisa login.`,
+          active.status === 'rejected' ? 'error' : 'warning'
+        );
+      } else if (active) {
+        renderSessionView(active);
+      } else {
+        renderAuthView();
+      }
 
       splashScreen.classList.add('is-hidden');
       appShell.classList.add('visible');
