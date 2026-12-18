@@ -141,15 +141,29 @@
     .input-box input {
       flex: 1;
       min-width: 0;
-      background: transparent;
+      background: transparent !important;
       border: none;
       outline: none;
-      color: #fff;
+      color: #fff !important;
       font-size: 15px;
+      caret-color: #fff;
     }
 
     .input-box input::placeholder {
       color: #8c8c8c;
+    }
+
+    /* ====== FIX AUTOFILL PUTIH DARI BROWSER ====== */
+    .input-box input:-webkit-autofill,
+    .input-box input:-webkit-autofill:hover,
+    .input-box input:-webkit-autofill:focus,
+    .input-box input:-webkit-autofill:active {
+      -webkit-box-shadow: 0 0 0 1000px #181818 inset !important;
+      box-shadow: 0 0 0 1000px #181818 inset !important;
+      -webkit-text-fill-color: #ffffff !important;
+      color: #ffffff !important;
+      caret-color: #ffffff;
+      transition: background-color 5000s ease-in-out 0s;
     }
 
     .eye-btn {
@@ -398,10 +412,6 @@
       flex-direction: column;
       font-size: 13px;
     }
-    .user-info small {
-      font-size: 11px;
-      color: #9e9e9e;
-    }
     .user-actions {
       display: flex;
       gap: 6px;
@@ -610,7 +620,7 @@
         <label class="form-label">Username</label>
         <div class="input-box">
           <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <input type="text" placeholder="Username" id="loginUsername">
+          <input type="text" placeholder="Username" id="loginUsername" autocomplete="off">
         </div>
       </div>
 
@@ -618,7 +628,7 @@
         <label class="form-label">Password</label>
         <div class="input-box">
           <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <input type="password" placeholder="Password" id="passLogin">
+          <input type="password" placeholder="Password" id="passLogin" autocomplete="new-password">
           <button type="button" class="eye-btn" onclick="togglePassword('passLogin', this)">
             <svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
@@ -660,7 +670,7 @@
         <label class="form-label">Username</label>
         <div class="input-box">
           <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <input type="text" placeholder="Username" id="regUsername">
+          <input type="text" placeholder="Username" id="regUsername" autocomplete="off">
         </div>
       </div>
 
@@ -668,7 +678,7 @@
         <label class="form-label">Password</label>
         <div class="input-box">
           <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          <input type="password" placeholder="Password" id="passReg">
+          <input type="password" placeholder="Password" id="passReg" autocomplete="new-password">
           <button type="button" class="eye-btn" onclick="togglePassword('passReg', this)">
             <svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
@@ -740,7 +750,6 @@
       el.className = 'msg-box';
     }
 
-    // ====== DATA USER ======
     function getUsers() {
       return JSON.parse(localStorage.getItem('jester_users') || '{}');
     }
@@ -748,7 +757,6 @@
       localStorage.setItem('jester_users', JSON.stringify(users));
     }
 
-    // ====== REGISTER (status pending) ======
     function handleRegister() {
       clearMsg('registerMsg');
       const username = document.getElementById('regUsername').value.trim();
@@ -769,7 +777,6 @@
         return;
       }
 
-      // Simpan akun dengan status pending
       users[username] = { password: password, status: 'pending' };
       saveUsers(users);
 
@@ -783,7 +790,6 @@
       }, 1500);
     }
 
-    // ====== LOGIN (cek status approved) ======
     function handleLogin() {
       clearMsg('loginMsg');
       const username = document.getElementById('loginUsername').value.trim();
@@ -811,7 +817,6 @@
         return;
       }
 
-      // Approved
       if (remember) {
         localStorage.setItem('jester_session', JSON.stringify({ username, loginAt: Date.now() }));
       } else {
@@ -820,7 +825,6 @@
       showMsg('loginMsg', 'Login berhasil! Selamat datang, ' + username + '.', 'success');
     }
 
-    // ====== SESI TERSIMPAN ======
     window.addEventListener('DOMContentLoaded', () => {
       const session = JSON.parse(localStorage.getItem('jester_session') || 'null');
       if (session) {
@@ -830,7 +834,6 @@
       renderAdmin();
     });
 
-    // ====== TOGGLE PASSWORD ======
     function togglePassword(inputId, btn) {
       const input = document.getElementById(inputId);
       const svg = btn.querySelector('svg');
@@ -843,7 +846,6 @@
       }
     }
 
-    // ====== NAVIGASI ======
     function showPage(page) {
       ['loginPage', 'registerPage', 'adminPage'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
@@ -862,7 +864,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ====== ADMIN RENDER ======
     function renderAdmin() {
       const list = document.getElementById('adminUserList');
       const users = getUsers();
@@ -910,7 +911,6 @@
       }
     }
 
-    // ====== BUKA ADMIN DENGAN 3X KLIK JUDUL ======
     let titleClickCount = 0;
     let titleClickTimer = null;
     document.getElementById('projectTitle').addEventListener('click', () => {
@@ -924,7 +924,6 @@
       }
     });
 
-    // ====== MODAL S&K ======
     function openSnk() {
       document.getElementById('snkModal').classList.add('active');
       document.body.style.overflow = 'hidden';
