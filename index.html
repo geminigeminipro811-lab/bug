@@ -12,6 +12,7 @@
   />
   <style>
     :root {
+      color-scheme: dark;
       --bg-page: #0c0c0e;
       --bg-splash: #09090b;
       --bg-card: #1a1a1e;
@@ -19,6 +20,7 @@
       --bg-input: #141417;
       --border-input: #2f2f36;
       --border-input-focus: #9b4dff;
+      --border-error: #f43f5e;
       --bg-secondary-btn: #212126;
       --border-secondary-btn: #32323a;
       --text-primary: #f4f4f6;
@@ -27,7 +29,10 @@
       --purple-1: #8b3dff;
       --purple-2: #a855f7;
       --purple-3: #c056f5;
-      --purple-soft: #b26bff;
+      --danger: #fb7185;
+      --danger-bg: rgba(244, 63, 94, 0.14);
+      --danger-border: rgba(244, 63, 94, 0.35);
+      --success: #34d399;
       --sheet-bg: #141418;
       --sheet-card: #1c1c22;
       --sheet-border: rgba(255, 255, 255, 0.07);
@@ -55,6 +60,10 @@
       overflow-x: hidden;
     }
 
+    .hidden {
+      display: none !important;
+    }
+
     /* ================= SPLASH / MEMBACA SESI ================= */
     .splash-screen {
       position: fixed;
@@ -67,10 +76,10 @@
       gap: 18px;
       z-index: 900;
       cursor: pointer;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
     }
 
-    .splash-screen.hidden {
+    .splash-screen.is-hidden {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
@@ -113,7 +122,7 @@
       z-index: 850;
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.25s ease, visibility 0.25s ease;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
     }
 
     .verify-overlay.show {
@@ -132,7 +141,7 @@
       justify-content: flex-start;
       opacity: 0;
       transform: translateY(10px);
-      transition: opacity 0.45s ease, transform 0.45s ease;
+      transition: opacity 0.42s ease, transform 0.42s ease;
     }
 
     .app-shell.visible {
@@ -149,13 +158,24 @@
       margin-bottom: 34px;
     }
 
-    /* ================= AUTH CARD ================= */
+    /* ================= AUTH / DASHBOARD CARD ================= */
     .auth-card {
       background-color: var(--bg-card);
       border: 1px solid var(--bg-card-border);
       border-radius: 22px;
       padding: 16px 20px 26px;
       box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .auth-card.shake {
+      animation: shake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes shake {
+      10%, 90% { transform: translateX(-3px); }
+      20%, 80% { transform: translateX(4px); }
+      30%, 50%, 70% { transform: translateX(-6px); }
+      40%, 60% { transform: translateX(6px); }
     }
 
     .card-pill {
@@ -184,18 +204,18 @@
       border-radius: 16px;
       overflow: hidden;
       margin-bottom: 24px;
-      background: #0d0714;
+      background: radial-gradient(circle at 50% 45%, #2e1065 0%, #0d0714 100%);
       border: 1px solid rgba(168, 85, 247, 0.18);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
 
-    .banner-wrapper svg,
     .banner-wrapper img {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center;
       display: block;
     }
 
@@ -205,25 +225,26 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
+      opacity: 0.7;
     }
 
     .banner-vignette {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      box-shadow: inset 0 0 28px rgba(8, 3, 15, 0.65);
+      box-shadow: inset 0 0 28px rgba(8, 3, 15, 0.55);
     }
 
     /* ================= FORM ================= */
     .form-group {
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
-    .form-group.confirm-group {
+    .form-group.register-only {
       display: none;
     }
 
-    .auth-card.register-mode .confirm-group {
+    .auth-card.register-mode .register-only {
       display: block;
       animation: fadeSlide 0.25s ease;
     }
@@ -256,12 +277,18 @@
       border: 1px solid var(--border-input);
       border-radius: 13px;
       padding: 0 14px;
+      overflow: hidden;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .input-box:focus-within {
       border-color: var(--border-input-focus);
       box-shadow: 0 0 0 3px rgba(155, 77, 255, 0.16);
+    }
+
+    .input-box.error {
+      border-color: var(--border-error);
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.16);
     }
 
     .input-icon {
@@ -283,10 +310,55 @@
       font-size: 14.5px;
       font-weight: 400;
       min-width: 0;
+      border-radius: 6px;
     }
 
     .input-field::placeholder {
       color: #8f8f99;
+    }
+
+    /* Fix autofill putih di Chrome/Android/Safari */
+    .input-field:-webkit-autofill,
+    .input-field:-webkit-autofill:hover,
+    .input-field:-webkit-autofill:focus,
+    .input-field:-webkit-autofill:active,
+    .input-field:autofill {
+      -webkit-box-shadow: 0 0 0 1000px var(--bg-input) inset !important;
+      box-shadow: 0 0 0 1000px var(--bg-input) inset !important;
+      -webkit-text-fill-color: var(--text-primary) !important;
+      caret-color: var(--text-primary) !important;
+      transition: background-color 9999s ease-in-out 0s;
+    }
+
+    .field-error {
+      display: none;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--danger);
+      line-height: 1.4;
+    }
+
+    .field-error.show {
+      display: block;
+    }
+
+    .form-alert {
+      display: none;
+      margin-bottom: 16px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background-color: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: #fecdd3;
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    .form-alert.show {
+      display: block;
+      animation: fadeSlide 0.2s ease;
     }
 
     .eye-btn {
@@ -300,6 +372,7 @@
       justify-content: center;
       cursor: pointer;
       transition: color 0.18s ease;
+      flex-shrink: 0;
     }
 
     .eye-btn:hover,
@@ -310,6 +383,66 @@
     .eye-btn svg {
       width: 19px;
       height: 19px;
+    }
+
+    /* Checkbox Syarat & Ketentuan (Mode Daftar) */
+    .agree-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 18px 0 6px;
+      cursor: pointer;
+    }
+
+    .agree-row input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid #52525e;
+      background-color: var(--bg-input);
+      flex-shrink: 0;
+      margin-top: 1px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .agree-row input[type="checkbox"]:checked {
+      background: linear-gradient(135deg, var(--purple-1), var(--purple-2));
+      border-color: transparent;
+    }
+
+    .agree-row input[type="checkbox"]:checked::after {
+      content: '';
+      position: absolute;
+      left: 5px;
+      top: 1.5px;
+      width: 5px;
+      height: 9px;
+      border: solid #ffffff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .agree-text {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #b4b4bf;
+    }
+
+    .inline-link {
+      background: none;
+      border: none;
+      color: #b26bff;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+      padding: 0;
     }
 
     /* ================= TOGGLE SIMPAN LOGIN ================= */
@@ -393,16 +526,23 @@
       gap: 8px;
       cursor: pointer;
       box-shadow: 0 8px 24px rgba(155, 77, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-      transition: transform 0.14s ease, filter 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.14s ease, filter 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       filter: brightness(1.06);
       box-shadow: 0 10px 28px rgba(155, 77, 255, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
 
-    .btn-primary:active {
+    .btn-primary:active:not(:disabled) {
       transform: scale(0.985);
+    }
+
+    .btn-primary:disabled,
+    .btn-secondary:disabled,
+    .btn-danger:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-primary svg {
@@ -446,12 +586,12 @@
       transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
     }
 
-    .btn-secondary:hover {
+    .btn-secondary:hover:not(:disabled) {
       background-color: #292930;
       border-color: #3f3f4a;
     }
 
-    .btn-secondary:active {
+    .btn-secondary:active:not(:disabled) {
       transform: scale(0.985);
     }
 
@@ -459,6 +599,155 @@
       width: 18px;
       height: 18px;
       color: #e4e4e7;
+    }
+
+    .btn-danger {
+      width: 100%;
+      height: 48px;
+      border-radius: 13px;
+      background-color: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: #fda4af;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: rgba(244, 63, 94, 0.22);
+    }
+
+    .btn-danger:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    /* ================= DASHBOARD / SESI AKTIF ================= */
+    .session-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeSlide 0.28s ease;
+    }
+
+    .profile-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-input);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .avatar-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #6d28d9, #a855f7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(155, 77, 255, 0.35);
+      text-transform: uppercase;
+    }
+
+    .profile-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .profile-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f4f4f6;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6ee7b7;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.75);
+    }
+
+    .info-list {
+      background-color: var(--bg-input);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 4px 14px;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 12.5px;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-key {
+      color: #9e9ea7;
+    }
+
+    .info-val {
+      color: #e4e4e7;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .session-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .text-danger-link {
+      background: none;
+      border: none;
+      color: #fda4af;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      align-self: center;
+      padding: 6px 10px;
+      opacity: 0.85;
+      transition: opacity 0.18s ease;
+    }
+
+    .text-danger-link:hover {
+      opacity: 1;
+      text-decoration: underline;
     }
 
     /* ================= FOOTER ================= */
@@ -493,7 +782,7 @@
       font-weight: 500;
     }
 
-    /* ================= BOTTOM SHEET MODAL (S&K) ================= */
+    /* ================= BOTTOM SHEET MODAL ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -505,7 +794,7 @@
       z-index: 950;
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.28s ease, visibility 0.28s ease;
+      transition: opacity 0.26s ease, visibility 0.26s ease;
     }
 
     .modal-backdrop.open {
@@ -565,7 +854,7 @@
     }
 
     .sheet-title {
-      font-size: 16.5px;
+      font-size: 16px;
       font-weight: 800;
       letter-spacing: 0.03em;
       color: #ffffff;
@@ -649,6 +938,19 @@
       font-size: 13px;
       line-height: 1.58;
       color: #b4b4bf;
+    }
+
+    .modal-desc {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #b4b4bf;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
     }
 
     .sheet-watermark {
@@ -760,124 +1062,27 @@
       <div class="card-pill"></div>
       <h2 class="card-heading" id="cardHeading">Login</h2>
 
-      <!-- Banner Jester + Efek Partikel Ungu -->
+      <!-- Banner Jester (WebP Kustom) + Efek Partikel Ungu -->
       <div class="banner-wrapper">
-        <!--
-          Ganti SVG di bawah dengan gambar PNG/JPG milikmu sendiri jika diinginkan:
-          <img src="banner-jester.png" alt="Jester Project Banner" />
-        -->
-        <svg viewBox="0 0 800 340" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-label="Ilustrasi Jester Ungu">
-          <defs>
-            <radialGradient id="bgAura" cx="50%" cy="48%" r="60%">
-              <stop offset="0%" stop-color="#4c1d95" stop-opacity="0.95" />
-              <stop offset="45%" stop-color="#1e1038" stop-opacity="0.98" />
-              <stop offset="100%" stop-color="#090510" />
-            </radialGradient>
-            <radialGradient id="flameGlowL" cx="24%" cy="62%" r="36%">
-              <stop offset="0%" stop-color="#c026d3" stop-opacity="0.85" />
-              <stop offset="48%" stop-color="#7e22ce" stop-opacity="0.4" />
-              <stop offset="100%" stop-color="#090510" stop-opacity="0" />
-            </radialGradient>
-            <radialGradient id="flameGlowR" cx="76%" cy="62%" r="36%">
-              <stop offset="0%" stop-color="#a855f7" stop-opacity="0.85" />
-              <stop offset="48%" stop-color="#6b21a8" stop-opacity="0.4" />
-              <stop offset="100%" stop-color="#090510" stop-opacity="0" />
-            </radialGradient>
-            <linearGradient id="hairGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#cbb2ff" />
-              <stop offset="52%" stop-color="#7b5ba6" />
-              <stop offset="100%" stop-color="#2e1e47" />
-            </linearGradient>
-            <linearGradient id="collarGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#2c1d40" />
-              <stop offset="65%" stop-color="#120b1c" />
-              <stop offset="100%" stop-color="#08050c" />
-            </linearGradient>
-            <filter id="glowSoft" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="8" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-
-          <!-- Background & Glow -->
-          <rect width="800" height="340" fill="url(#bgAura)" />
-          <rect width="800" height="340" fill="url(#flameGlowL)" />
-          <rect width="800" height="340" fill="url(#flameGlowR)" />
-
-          <!-- Swirling Purple Energy Wisps -->
-          <g opacity="0.72" filter="url(#glowSoft)">
-            <path d="M90 340 C120 260, 175 245, 195 170 C210 225, 240 245, 265 340 Z" fill="#9333ea" />
-            <path d="M165 340 C190 250, 235 205, 225 130 C265 190, 295 235, 310 340 Z" fill="#c084fc" opacity="0.65" />
-            <path d="M710 340 C680 260, 625 245, 605 170 C590 225, 560 245, 535 340 Z" fill="#9333ea" />
-            <path d="M635 340 C610 250, 565 205, 575 130 C535 190, 505 235, 490 340 Z" fill="#c084fc" opacity="0.65" />
-          </g>
-
-          <!-- Dark Gothic Flames Foreground Accent -->
-          <g opacity="0.9">
-            <path d="M40 340 Q130 240 165 145 Q175 210 230 205 Q200 260 270 340 Z" fill="#2e1065" />
-            <path d="M760 340 Q670 240 635 145 Q625 210 570 205 Q600 260 530 340 Z" fill="#2e1065" />
-            <path d="M150 310 Q180 250 185 200 Q205 245 235 260 Q210 295 225 335 Z" fill="#a855f7" opacity="0.45" />
-            <path d="M650 310 Q620 250 615 200 Q595 245 565 260 Q590 295 575 335 Z" fill="#a855f7" opacity="0.45" />
-          </g>
-
-          <!-- Jester Curved Horns / Hat Silhoette -->
-          <g>
-            <path d="M350 96 C295 45, 225 55, 198 118 C222 104, 248 92, 286 112 C308 124, 326 142, 336 160 Z" fill="#180e29" stroke="#a855f7" stroke-opacity="0.55" stroke-width="2" />
-            <path d="M450 96 C505 45, 575 55, 602 118 C578 104, 552 92, 514 112 C492 124, 474 142, 464 160 Z" fill="#180e29" stroke="#a855f7" stroke-opacity="0.55" stroke-width="2" />
-            <circle cx="200" cy="119" r="9" fill="#d8b4fe" filter="url(#glowSoft)" />
-            <circle cx="600" cy="119" r="9" fill="#d8b4fe" filter="url(#glowSoft)" />
-          </g>
-
-          <!-- Shoulders & Ruffled Jester Collar -->
-          <path d="M210 340 C240 278, 300 245, 400 242 C500 245, 560 278, 590 340 Z" fill="#0d0815" />
-          <path d="M286 270 L328 242 L352 276 L378 244 L400 282 L422 244 L448 276 L472 242 L514 270 L488 308 L448 292 L424 328 L400 296 L376 328 L352 292 L312 308 Z" fill="url(#collarGrad)" stroke="#a855f7" stroke-opacity="0.65" stroke-width="1.6" stroke-linejoin="round" />
-
-          <!-- Neck -->
-          <path d="M376 218 L424 218 L432 268 L368 268 Z" fill="#23192e" />
-
-          <!-- Back Hair Volume -->
-          <path d="M310 156 C308 86, 355 56, 400 56 C445 56, 492 86, 490 156 L512 222 L478 206 L466 244 L442 220 L358 220 L334 244 L322 206 L288 222 Z" fill="#241638" />
-
-          <!-- Face Shape -->
-          <path d="M342 132 C342 110, 458 110, 458 132 C458 175, 444 210, 400 232 C356 210, 342 175, 342 132 Z" fill="#cfc3de" />
-          <!-- Face Shadow -->
-          <path d="M342 132 C346 156, 400 170, 458 132 L458 158 C430 178, 370 178, 342 158 Z" fill="#9a86b3" opacity="0.52" />
-
-          <!-- Glowing Anime Eyes -->
-          <g>
-            <!-- Left Eye -->
-            <path d="M356 164 Q372 152 389 162 Q373 176 356 164 Z" fill="#140920" />
-            <ellipse cx="374" cy="163" rx="6.5" ry="7" fill="#c084fc" filter="url(#glowSoft)" />
-            <ellipse cx="374" cy="163" rx="2.6" ry="3.2" fill="#f5e1ff" />
-            <!-- Right Eye -->
-            <path d="M444 164 Q428 152 411 162 Q427 176 444 164 Z" fill="#140920" />
-            <ellipse cx="426" cy="163" rx="6.5" ry="7" fill="#c084fc" filter="url(#glowSoft)" />
-            <ellipse cx="426" cy="163" rx="2.6" ry="3.2" fill="#f5e1ff" />
-          </g>
-
-          <!-- Subtle Jester Mark + Nose + Smirk -->
-          <path d="M373 176 L375 184 L371 184 Z" fill="#5b21b6" opacity="0.7" />
-          <path d="M427 176 L429 184 L425 184 Z" fill="#5b21b6" opacity="0.7" />
-          <path d="M399 178 L401 186" stroke="#7c6896" stroke-width="1.4" stroke-linecap="round" />
-          <path d="M384 202 Q401 212 418 198" fill="none" stroke="#311c47" stroke-width="2.2" stroke-linecap="round" />
-
-          <!-- Front Messy Anime Bangs -->
-          <path d="M322 146 C318 88, 355 56, 400 56 C445 56, 482 88, 478 146 L466 198 L452 148 L442 178 L428 128 L414 162 L400 118 L385 164 L370 132 L354 178 L344 146 L332 196 Z" fill="url(#hairGrad)" />
-          <path d="M352 106 Q398 76 448 106" fill="none" stroke="#e9d5ff" stroke-width="2.4" stroke-opacity="0.45" stroke-linecap="round" />
-        </svg>
-
+        <img
+          id="bannerImg"
+          src="https://cdnn.ikyyxd.my.id/storage/5c4459c302f310606f193a41af8d42a8.webp?preview=true"
+          alt="Jester Project Banner"
+          loading="eager"
+          decoding="async"
+          referrerpolicy="no-referrer"
+        />
         <canvas class="banner-particles" id="particleCanvas"></canvas>
         <div class="banner-vignette"></div>
       </div>
 
-      <!-- Form Login / Daftar -->
+      <!-- FORM LOGIN / DAFTAR -->
       <form id="authForm" novalidate>
+        <div class="form-alert" id="formAlert" role="alert"></div>
+
         <div class="form-group">
           <label class="form-label" for="username">Username</label>
-          <div class="input-box">
+          <div class="input-box" id="usernameBox">
             <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="8" r="4"></circle>
               <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path>
@@ -888,13 +1093,17 @@
               class="input-field"
               placeholder="Username"
               autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              maxlength="24"
             />
           </div>
+          <p class="field-error" id="usernameError"></p>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="password">Password</label>
-          <div class="input-box">
+          <div class="input-box" id="passwordBox">
             <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
               <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
@@ -906,19 +1115,20 @@
               placeholder="Password"
               autocomplete="current-password"
             />
-            <button type="button" class="eye-btn" id="togglePassword" aria-label="Tampilkan password">
-              <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" class="eye-btn" data-toggle-password="password" aria-label="Tampilkan password" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
                 <circle cx="12" cy="12" r="3"></circle>
               </svg>
             </button>
           </div>
+          <p class="field-error" id="passwordError"></p>
         </div>
 
         <!-- Khusus mode Daftar -->
-        <div class="form-group confirm-group">
+        <div class="form-group register-only">
           <label class="form-label" for="confirmPassword">Konfirmasi Password</label>
-          <div class="input-box">
+          <div class="input-box" id="confirmPasswordBox">
             <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
               <path d="m9 12 2 2 4-4"></path>
@@ -930,7 +1140,26 @@
               placeholder="Ulangi password"
               autocomplete="new-password"
             />
+            <button type="button" class="eye-btn" data-toggle-password="confirmPassword" aria-label="Tampilkan konfirmasi password" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
           </div>
+          <p class="field-error" id="confirmPasswordError"></p>
+        </div>
+
+        <div class="form-group register-only" style="margin-bottom: 20px;">
+          <label class="agree-row" for="tosAgree">
+            <input type="checkbox" id="tosAgree" />
+            <span class="agree-text">
+              Saya telah membaca dan menyetujui
+              <button type="button" class="inline-link" id="openTosInlineBtn">Syarat &amp; Ketentuan</button>
+              Jester Project.
+            </span>
+          </label>
+          <p class="field-error" id="tosAgreeError"></p>
         </div>
 
         <div class="remember-row" id="rememberRow">
@@ -943,7 +1172,7 @@
 
         <button type="submit" class="btn-primary" id="submitBtn">
           <span id="submitBtnText">Login</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <svg id="submitBtnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M5 12h14"></path>
             <path d="m13 6 6 6-6 6"></path>
           </svg>
@@ -961,6 +1190,56 @@
           <span id="switchBtnText">Daftar</span>
         </button>
       </form>
+
+      <!-- PANEL SESI AKTIF (Setelah Login) -->
+      <div class="session-panel hidden" id="sessionPanel">
+        <div class="profile-box">
+          <div class="avatar-badge" id="profileAvatar">U</div>
+          <div class="profile-meta">
+            <div class="profile-name" id="profileUsername">@user</div>
+            <div class="status-pill">
+              <span class="status-dot"></span>
+              <span>Sesi Aktif</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-list">
+          <div class="info-row">
+            <span class="info-key">Tipe Sesi</span>
+            <span class="info-val" id="sessionTypeLabel">-</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Waktu Login</span>
+            <span class="info-val" id="sessionLoginAt">-</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Akun Dibuat</span>
+            <span class="info-val" id="sessionCreatedAt">-</span>
+          </div>
+        </div>
+
+        <div class="session-actions">
+          <button type="button" class="btn-secondary" id="openChangePassBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+            </svg>
+            <span>Ganti Password</span>
+          </button>
+
+          <button type="button" class="btn-primary" id="logoutBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>Keluar</span>
+          </button>
+
+          <button type="button" class="text-danger-link" id="openDeleteAccBtn">Hapus akun ini</button>
+        </div>
+      </div>
     </section>
 
     <footer class="app-footer">
@@ -969,7 +1248,7 @@
     </footer>
   </main>
 
-  <!-- Bottom Sheet Modal: SYARAT & KETENTUAN -->
+  <!-- Modal: SYARAT & KETENTUAN -->
   <div class="modal-backdrop" id="tosModal" aria-hidden="true">
     <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="tosTitle">
       <div class="sheet-handle"></div>
@@ -981,7 +1260,7 @@
           </svg>
           <h3 class="sheet-title" id="tosTitle">SYARAT &amp; KETENTUAN</h3>
         </div>
-        <button type="button" class="sheet-close" id="closeTosBtn" aria-label="Tutup">
+        <button type="button" class="sheet-close" data-close-modal="tosModal" aria-label="Tutup">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1058,39 +1337,511 @@
     </div>
   </div>
 
-  <script>
-    // ====== 1. SPLASH SCREEN ("Membaca sesi...") ======
-    const splashScreen = document.getElementById('splashScreen');
-    const appShell = document.getElementById('appShell');
+  <!-- Modal: GANTI PASSWORD -->
+  <div class="modal-backdrop" id="changePassModal" aria-hidden="true">
+    <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="changePassTitle">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title-wrap">
+          <svg class="sheet-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          </svg>
+          <h3 class="sheet-title" id="changePassTitle">Ganti Password</h3>
+        </div>
+        <button type="button" class="sheet-close" data-close-modal="changePassModal" aria-label="Tutup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
 
-    function finishSplash() {
-      if (splashScreen.classList.contains('hidden')) return;
-      splashScreen.classList.add('hidden');
-      appShell.classList.add('visible');
+      <form class="sheet-body" id="changePassForm" novalidate>
+        <div class="form-alert" id="changePassAlert" role="alert"></div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="oldPassword">Password Lama</label>
+          <div class="input-box" id="oldPasswordBox">
+            <input type="password" id="oldPassword" class="input-field" placeholder="Masukkan password lama" autocomplete="current-password" />
+            <button type="button" class="eye-btn" data-toggle-password="oldPassword" aria-label="Tampilkan password lama" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+          <p class="field-error" id="oldPasswordError"></p>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="newPassword">Password Baru</label>
+          <div class="input-box" id="newPasswordBox">
+            <input type="password" id="newPassword" class="input-field" placeholder="Minimal 6 karakter" autocomplete="new-password" />
+            <button type="button" class="eye-btn" data-toggle-password="newPassword" aria-label="Tampilkan password baru" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+          <p class="field-error" id="newPasswordError"></p>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="confirmNewPassword">Konfirmasi Password Baru</label>
+          <div class="input-box" id="confirmNewPasswordBox">
+            <input type="password" id="confirmNewPassword" class="input-field" placeholder="Ulangi password baru" autocomplete="new-password" />
+            <button type="button" class="eye-btn" data-toggle-password="confirmNewPassword" aria-label="Tampilkan konfirmasi password baru" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+          <p class="field-error" id="confirmNewPasswordError"></p>
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary" id="savePassBtn">Simpan Password</button>
+          <button type="button" class="btn-secondary" data-close-modal="changePassModal">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: KONFIRMASI HAPUS AKUN -->
+  <div class="modal-backdrop" id="deleteAccModal" aria-hidden="true">
+    <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="deleteAccTitle">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title-wrap">
+          <svg class="sheet-shield" style="color: #fb7185; filter: none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"></path>
+            <path d="M8 6V4h8v2"></path>
+            <path d="M19 6l-1 14H6L5 6"></path>
+          </svg>
+          <h3 class="sheet-title" id="deleteAccTitle">Hapus Akun</h3>
+        </div>
+        <button type="button" class="sheet-close" data-close-modal="deleteAccModal" aria-label="Tutup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sheet-body">
+        <p class="modal-desc">
+          Akun <strong id="deleteTargetName" style="color: #f4f4f6;">-</strong> beserta sesi aktifnya akan dihapus permanen dari penyimpanan browser ini. Tindakan ini tidak dapat dibatalkan.
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn-danger" id="confirmDeleteAccBtn">Ya, Hapus Akun</button>
+          <button type="button" class="btn-secondary" data-close-modal="deleteAccModal">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // FALLBACK OTOMATIS BANNER WEBP (Jika parameter ?preview=true gagal dimuat)
+    // =========================================================================
+    const bannerImg = document.getElementById('bannerImg');
+    let triedNoPreview = false;
+    if (bannerImg) {
+      bannerImg.addEventListener('error', () => {
+        if (!triedNoPreview && bannerImg.src.includes('?preview=true')) {
+          triedNoPreview = true;
+          bannerImg.src = bannerImg.src.replace('?preview=true', '');
+        } else {
+          bannerImg.style.display = 'none';
+        }
+      });
     }
 
-    const splashTimer = setTimeout(finishSplash, 1600);
-    splashScreen.addEventListener('click', () => {
-      clearTimeout(splashTimer);
-      finishSplash();
+    // =========================================================================
+    // AUTH SERVICE (Penyimpanan lokal browser — ganti fungsi ini jika memakai
+    // backend/API seperti Firebase, Supabase, atau REST API sendiri)
+    // =========================================================================
+    const AuthService = (() => {
+      const USERS_KEY = 'jester_users_v1';
+      const SESSION_KEY = 'jester_session_v1';
+      const REMEMBERED_USER_KEY = 'jester_remembered_user_v1';
+
+      function readJSON(storage, key, fallback) {
+        try {
+          const raw = storage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function writeJSON(storage, key, value) {
+        storage.setItem(key, JSON.stringify(value));
+      }
+
+      function loadUsers() {
+        const list = readJSON(localStorage, USERS_KEY, []);
+        return Array.isArray(list) ? list : [];
+      }
+
+      function saveUsers(users) {
+        writeJSON(localStorage, USERS_KEY, users);
+      }
+
+      function generateRandomHex(bytes = 16) {
+        const arr = new Uint8Array(bytes);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(arr);
+        } else {
+          for (let i = 0; i < bytes; i++) arr[i] = Math.floor(Math.random() * 256);
+        }
+        return Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function fallbackHash(str) {
+        let h1 = 0xdeadbeef;
+        let h2 = 0x41c6ce57;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+      }
+
+      async function hashPassword(password, salt, mode) {
+        const input = `${salt}:${password}`;
+        const useWebCrypto = mode ? mode === 's256' : Boolean(window.crypto && window.crypto.subtle);
+        if (useWebCrypto) {
+          const data = new TextEncoder().encode(input);
+          const digest = await window.crypto.subtle.digest('SHA-256', data);
+          const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+          return `s256$${hex}`;
+        }
+        return `f1$${fallbackHash(input)}`;
+      }
+
+      function safeEqual(a, b) {
+        if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+        let diff = 0;
+        for (let i = 0; i < a.length; i++) {
+          diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+        }
+        return diff === 0;
+      }
+
+      async function verifyPassword(password, user) {
+        if (!user || !user.passwordHash || !user.salt) return false;
+        const prefix = user.passwordHash.startsWith('s256$') ? 's256' : 'f1';
+        if (prefix === 's256' && !(window.crypto && window.crypto.subtle)) return false;
+        const computed = await hashPassword(password, user.salt, prefix);
+        return safeEqual(computed, user.passwordHash);
+      }
+
+      function clearSession() {
+        localStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(SESSION_KEY);
+      }
+
+      function saveSession(user, remember) {
+        clearSession();
+        const session = {
+          token: generateRandomHex(24),
+          usernameLower: user.usernameLower,
+          remember: Boolean(remember),
+          loginAt: new Date().toISOString()
+        };
+        if (remember) {
+          writeJSON(localStorage, SESSION_KEY, session);
+          localStorage.setItem(REMEMBERED_USER_KEY, user.username);
+        } else {
+          writeJSON(sessionStorage, SESSION_KEY, session);
+          localStorage.removeItem(REMEMBERED_USER_KEY);
+        }
+        return session;
+      }
+
+      function getActiveSession() {
+        const persistent = readJSON(localStorage, SESSION_KEY, null);
+        const temp = readJSON(sessionStorage, SESSION_KEY, null);
+        const session = persistent || temp;
+        if (!session || !session.usernameLower || !session.token) return null;
+
+        const user = loadUsers().find((u) => u.usernameLower === session.usernameLower);
+        if (!user) {
+          clearSession();
+          return null;
+        }
+        return { session, user };
+      }
+
+      function getRememberedUsername() {
+        try {
+          return localStorage.getItem(REMEMBERED_USER_KEY) || '';
+        } catch {
+          return '';
+        }
+      }
+
+      async function register(username, password) {
+        const clean = username.trim();
+        const lower = clean.toLowerCase();
+        const users = loadUsers();
+
+        if (users.some((u) => u.usernameLower === lower)) {
+          return { ok: false, field: 'username', message: 'Username sudah terdaftar. Silakan pilih username lain.' };
+        }
+
+        const salt = generateRandomHex(16);
+        const passwordHash = await hashPassword(password, salt);
+        const newUser = {
+          username: clean,
+          usernameLower: lower,
+          passwordHash,
+          salt,
+          createdAt: new Date().toISOString()
+        };
+
+        users.push(newUser);
+        try {
+          saveUsers(users);
+        } catch {
+          return { ok: false, message: 'Gagal menyimpan akun karena penyimpanan browser penuh.' };
+        }
+
+        return { ok: true, user: newUser };
+      }
+
+      async function login(username, password, remember) {
+        const users = loadUsers();
+        if (users.length === 0) {
+          return { ok: false, message: 'Belum ada akun terdaftar. Klik Daftar untuk membuat akun baru.' };
+        }
+
+        const lower = username.trim().toLowerCase();
+        const user = users.find((u) => u.usernameLower === lower);
+        if (!user) {
+          return { ok: false, message: 'Username atau password salah.' };
+        }
+
+        const valid = await verifyPassword(password, user);
+        if (!valid) {
+          return { ok: false, message: 'Username atau password salah.' };
+        }
+
+        const session = saveSession(user, remember);
+        return { ok: true, user, session };
+      }
+
+      async function changePassword(usernameLower, oldPassword, newPassword) {
+        const users = loadUsers();
+        const idx = users.findIndex((u) => u.usernameLower === usernameLower);
+        if (idx === -1) return { ok: false, message: 'Akun tidak ditemukan.' };
+
+        const matchOld = await verifyPassword(oldPassword, users[idx]);
+        if (!matchOld) {
+          return { ok: false, field: 'oldPassword', message: 'Password lama tidak sesuai.' };
+        }
+
+        if (oldPassword === newPassword) {
+          return { ok: false, field: 'newPassword', message: 'Password baru harus berbeda dari password lama.' };
+        }
+
+        const salt = generateRandomHex(16);
+        users[idx].salt = salt;
+        users[idx].passwordHash = await hashPassword(newPassword, salt);
+        saveUsers(users);
+        return { ok: true };
+      }
+
+      function deleteAccount(usernameLower) {
+        const users = loadUsers().filter((u) => u.usernameLower !== usernameLower);
+        saveUsers(users);
+        if (getRememberedUsername().toLowerCase() === usernameLower) {
+          localStorage.removeItem(REMEMBERED_USER_KEY);
+        }
+        clearSession();
+      }
+
+      return {
+        getActiveSession,
+        getRememberedUsername,
+        register,
+        login,
+        logout: clearSession,
+        changePassword,
+        deleteAccount
+      };
+    })();
+
+    // =========================================================================
+    // KONSTANTA & HELPERS UI
+    // =========================================================================
+    const EYE_OPEN_SVG = '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle>';
+    const EYE_OFF_SVG = '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="2" y1="2" x2="22" y2="22"></line><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>';
+    const USER_PLUS_SVG = '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="22" y1="11" x2="16" y2="11"></line>';
+    const ARROW_LEFT_SVG = '<path d="M19 12H5"></path><path d="m11 18-6-6 6-6"></path>';
+
+    const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    const splashScreen = document.getElementById('splashScreen');
+    const appShell = document.getElementById('appShell');
+    const verifyOverlay = document.getElementById('verifyOverlay');
+    const verifyText = document.getElementById('verifyText');
+    const toastContainer = document.getElementById('toastContainer');
+    const authCard = document.getElementById('authCard');
+    const cardHeading = document.getElementById('cardHeading');
+    const authForm = document.getElementById('authForm');
+    const sessionPanel = document.getElementById('sessionPanel');
+
+    const formAlert = document.getElementById('formAlert');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirmPassword');
+    const tosAgreeInput = document.getElementById('tosAgree');
+    const rememberToggle = document.getElementById('rememberToggle');
+    const rememberRow = document.getElementById('rememberRow');
+    const submitBtn = document.getElementById('submitBtn');
+    const submitBtnText = document.getElementById('submitBtnText');
+    const switchModeBtn = document.getElementById('switchModeBtn');
+    const switchBtnText = document.getElementById('switchBtnText');
+    const switchBtnIcon = document.getElementById('switchBtnIcon');
+
+    let isRegister = false;
+    let isSubmitting = false;
+    let currentAuth = null;
+
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('hide');
+        setTimeout(() => toast.remove(), 240);
+      }, 2900);
+    }
+
+    function setLoading(show, text = 'Memverifikasi sesi...') {
+      verifyText.textContent = text;
+      verifyOverlay.classList.toggle('show', show);
+    }
+
+    function triggerShake() {
+      authCard.classList.remove('shake');
+      void authCard.offsetWidth;
+      authCard.classList.add('shake');
+    }
+
+    function setFieldError(inputId, message) {
+      const box = document.getElementById(`${inputId}Box`);
+      const err = document.getElementById(`${inputId}Error`);
+      const input = document.getElementById(inputId);
+      if (box) box.classList.toggle('error', Boolean(message));
+      if (input) input.setAttribute('aria-invalid', message ? 'true' : 'false');
+      if (err) {
+        err.textContent = message || '';
+        err.classList.toggle('show', Boolean(message));
+      }
+    }
+
+    function setAlert(el, message) {
+      el.textContent = message || '';
+      el.classList.toggle('show', Boolean(message));
+    }
+
+    function clearAuthErrors() {
+      setAlert(formAlert, '');
+      setFieldError('username', '');
+      setFieldError('password', '');
+      setFieldError('confirmPassword', '');
+      setFieldError('tosAgree', '');
+    }
+
+    function formatDateTime(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '-';
+      try {
+        return new Intl.DateTimeFormat('id-ID', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        }).format(d);
+      } catch {
+        return d.toLocaleString();
+      }
+    }
+
+    function resetPasswordVisibility(ids) {
+      ids.forEach((id) => {
+        const input = document.getElementById(id);
+        const btn = document.querySelector(`[data-toggle-password="${id}"]`);
+        if (input) input.type = 'password';
+        if (btn) {
+          btn.setAttribute('aria-pressed', 'false');
+          const svg = btn.querySelector('svg');
+          if (svg) svg.innerHTML = EYE_OPEN_SVG;
+        }
+      });
+    }
+
+    // Toggle lihat/sembunyikan password untuk semua field
+    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-toggle-password');
+        const input = document.getElementById(targetId);
+        if (!input) return;
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        btn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+        const svg = btn.querySelector('svg');
+        if (svg) svg.innerHTML = isHidden ? EYE_OFF_SVG : EYE_OPEN_SVG;
+      });
     });
 
-    // ====== 2. PARTIKEL BARA UNGU PADA BANNER ======
+    // Hapus error saat user mengetik ulang
+    ['username', 'password', 'confirmPassword', 'oldPassword', 'newPassword', 'confirmNewPassword'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        setFieldError(id, '');
+        if (['username', 'password', 'confirmPassword'].includes(id)) setAlert(formAlert, '');
+        if (['oldPassword', 'newPassword', 'confirmNewPassword'].includes(id)) {
+          setAlert(document.getElementById('changePassAlert'), '');
+        }
+      });
+    });
+    tosAgreeInput.addEventListener('change', () => setFieldError('tosAgree', ''));
+
+    // =========================================================================
+    // PARTIKEL BARA UNGU PADA BANNER
+    // =========================================================================
     const canvas = document.getElementById('particleCanvas');
     const ctx = canvas.getContext('2d');
     let particles = [];
 
     function resizeCanvas() {
       const rect = canvas.parentElement.getBoundingClientRect();
-      canvas.width = Math.max(1, rect.width);
-      canvas.height = Math.max(1, rect.height);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     function createParticle() {
+      const rect = canvas.parentElement.getBoundingClientRect();
       const colors = ['#c084fc', '#a855f7', '#e879f9', '#d8b4fe', '#9333ea'];
       return {
-        x: Math.random() * canvas.width,
-        y: canvas.height + Math.random() * 40,
+        x: Math.random() * Math.max(1, rect.width),
+        y: rect.height + Math.random() * 40,
         r: Math.random() * 2.2 + 0.7,
         speedY: Math.random() * 0.7 + 0.25,
         driftX: (Math.random() - 0.5) * 0.35,
@@ -1101,19 +1852,21 @@
 
     function initParticles() {
       resizeCanvas();
-      particles = Array.from({ length: 42 }, () => {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      particles = Array.from({ length: 34 }, () => {
         const p = createParticle();
-        p.y = Math.random() * canvas.height;
+        p.y = Math.random() * Math.max(1, rect.height);
         return p;
       });
     }
 
     function animateParticles() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const rect = canvas.parentElement.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
       for (const p of particles) {
         p.y -= p.speedY;
         p.x += p.driftX;
-        if (p.y < -10 || p.x < -10 || p.x > canvas.width + 10) {
+        if (p.y < -10 || p.x < -10 || p.x > rect.width + 10) {
           Object.assign(p, createParticle());
         }
         ctx.save();
@@ -1133,151 +1886,344 @@
     initParticles();
     animateParticles();
 
-    // ====== 3. TOAST HELPER ======
-    const toastContainer = document.getElementById('toastContainer');
+    // =========================================================================
+    // PERPINDAHAN TAMPILAN: LOGIN / DAFTAR / SESI AKTIF
+    // =========================================================================
+    function applyAuthMode(registerMode) {
+      isRegister = registerMode;
+      clearAuthErrors();
+      resetPasswordVisibility(['password', 'confirmPassword']);
 
-    function showToast(message, type = 'info') {
-      const toast = document.createElement('div');
-      toast.className = `toast ${type}`;
-      toast.textContent = message;
-      toastContainer.appendChild(toast);
-      setTimeout(() => {
-        toast.classList.add('hide');
-        setTimeout(() => toast.remove(), 240);
-      }, 2800);
-    }
-
-    // ====== 4. SHOW / HIDE PASSWORD ======
-    const passwordInput = document.getElementById('password');
-    const togglePassword = document.getElementById('togglePassword');
-    const eyeIcon = document.getElementById('eyeIcon');
-
-    togglePassword.addEventListener('click', () => {
-      const isHidden = passwordInput.type === 'password';
-      passwordInput.type = isHidden ? 'text' : 'password';
-      eyeIcon.innerHTML = isHidden
-        ? '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="2" y1="2" x2="22" y2="22"></line><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>'
-        : '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle>';
-    });
-
-    // ====== 5. SIMPAN LOGIN (LOCALSTORAGE) ======
-    const STORAGE_KEY = 'jester_project_saved_user';
-    const usernameInput = document.getElementById('username');
-    const rememberToggle = document.getElementById('rememberToggle');
-
-    const savedUser = localStorage.getItem(STORAGE_KEY);
-    if (savedUser) {
-      usernameInput.value = savedUser;
-      rememberToggle.checked = true;
-    }
-
-    rememberToggle.addEventListener('change', () => {
-      if (!rememberToggle.checked) {
-        localStorage.removeItem(STORAGE_KEY);
-      }
-    });
-
-    // ====== 6. SWITCH MODE LOGIN <-> DAFTAR ======
-    const authCard = document.getElementById('authCard');
-    const cardHeading = document.getElementById('cardHeading');
-    const submitBtnText = document.getElementById('submitBtnText');
-    const switchModeBtn = document.getElementById('switchModeBtn');
-    const switchBtnText = document.getElementById('switchBtnText');
-    const switchBtnIcon = document.getElementById('switchBtnIcon');
-    const rememberRow = document.getElementById('rememberRow');
-    const confirmPassword = document.getElementById('confirmPassword');
-
-    let isRegister = false;
-
-    switchModeBtn.addEventListener('click', () => {
-      isRegister = !isRegister;
       authCard.classList.toggle('register-mode', isRegister);
       cardHeading.textContent = isRegister ? 'Daftar' : 'Login';
       submitBtnText.textContent = isRegister ? 'Daftar Akun' : 'Login';
       switchBtnText.textContent = isRegister ? 'Kembali ke Login' : 'Daftar';
+      switchBtnIcon.innerHTML = isRegister ? ARROW_LEFT_SVG : USER_PLUS_SVG;
       rememberRow.style.display = isRegister ? 'none' : 'flex';
       passwordInput.autocomplete = isRegister ? 'new-password' : 'current-password';
-      confirmPassword.value = '';
+      confirmPasswordInput.value = '';
+      tosAgreeInput.checked = false;
+    }
 
-      switchBtnIcon.innerHTML = isRegister
-        ? '<path d="M19 12H5"></path><path d="m11 18-6-6 6-6"></path>'
-        : '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="22" y1="11" x2="16" y2="11"></line>';
+    function renderSessionView(authData) {
+      currentAuth = authData;
+      const { user, session } = authData;
+      authForm.classList.add('hidden');
+      sessionPanel.classList.remove('hidden');
+      authCard.classList.remove('register-mode');
+      cardHeading.textContent = 'Sesi Aktif';
+
+      document.getElementById('profileAvatar').textContent = user.username.charAt(0).toUpperCase();
+      document.getElementById('profileUsername').textContent = `@${user.username}`;
+      document.getElementById('sessionTypeLabel').textContent = session.remember
+        ? 'Tersimpan (Simpan login)'
+        : 'Sementara (tab ini)';
+      document.getElementById('sessionLoginAt').textContent = formatDateTime(session.loginAt);
+      document.getElementById('sessionCreatedAt').textContent = formatDateTime(user.createdAt);
+    }
+
+    function renderAuthView() {
+      currentAuth = null;
+      sessionPanel.classList.add('hidden');
+      authForm.classList.remove('hidden');
+      applyAuthMode(false);
+
+      const remembered = AuthService.getRememberedUsername();
+      if (remembered) {
+        usernameInput.value = remembered;
+        rememberToggle.checked = true;
+      } else {
+        rememberToggle.checked = false;
+      }
+      passwordInput.value = '';
+    }
+
+    switchModeBtn.addEventListener('click', () => {
+      if (isSubmitting) return;
+      applyAuthMode(!isRegister);
+      if (isRegister) {
+        passwordInput.value = '';
+      }
     });
 
-    // ====== 7. SUBMIT FORM ======
-    const authForm = document.getElementById('authForm');
-    const verifyOverlay = document.getElementById('verifyOverlay');
-    const verifyText = document.getElementById('verifyText');
+    // =========================================================================
+    // VALIDASI & SUBMIT LOGIN / DAFTAR
+    // =========================================================================
+    function validateUsernameFormat(raw) {
+      const value = raw.trim();
+      if (!value) return 'Masukkan username terlebih dahulu.';
+      if (value.length < 3) return 'Username minimal 3 karakter.';
+      if (value.length > 24) return 'Username maksimal 24 karakter.';
+      if (!/^[a-zA-Z0-9._-]+$/.test(value)) {
+        return 'Hanya boleh huruf, angka, titik (.), garis bawah (_), atau strip (-).';
+      }
+      return '';
+    }
 
-    authForm.addEventListener('submit', (e) => {
+    function validateNewPassword(pass, username = '') {
+      if (!pass) return 'Masukkan password terlebih dahulu.';
+      if (pass.length < 6) return 'Password minimal 6 karakter.';
+      if (username && pass.toLowerCase() === username.trim().toLowerCase()) {
+        return 'Password tidak boleh sama dengan username.';
+      }
+      return '';
+    }
+
+    authForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const user = usernameInput.value.trim();
+      if (isSubmitting) return;
+
+      clearAuthErrors();
+      const rawUser = usernameInput.value;
+      const user = rawUser.trim();
       const pass = passwordInput.value;
+      const confirmPass = confirmPasswordInput.value;
 
-      if (!user) {
-        showToast('Masukkan username terlebih dahulu.', 'error');
-        usernameInput.focus();
-        return;
-      }
+      let hasError = false;
 
-      if (pass.length < 4) {
-        showToast('Password minimal 4 karakter.', 'error');
-        passwordInput.focus();
-        return;
-      }
-
-      if (isRegister && pass !== confirmPassword.value) {
-        showToast('Konfirmasi password tidak cocok.', 'error');
-        confirmPassword.focus();
-        return;
-      }
-
-      if (!isRegister) {
-        if (rememberToggle.checked) {
-          localStorage.setItem(STORAGE_KEY, user);
-        } else {
-          localStorage.removeItem(STORAGE_KEY);
+      if (isRegister) {
+        const userErr = validateUsernameFormat(rawUser);
+        if (userErr) {
+          setFieldError('username', userErr);
+          hasError = true;
+        }
+        const passErr = validateNewPassword(pass, user);
+        if (passErr) {
+          setFieldError('password', passErr);
+          hasError = true;
+        }
+        if (!confirmPass) {
+          setFieldError('confirmPassword', 'Ulangi password untuk konfirmasi.');
+          hasError = true;
+        } else if (pass !== confirmPass) {
+          setFieldError('confirmPassword', 'Konfirmasi password tidak cocok.');
+          hasError = true;
+        }
+        if (!tosAgreeInput.checked) {
+          setFieldError('tosAgree', 'Setujui Syarat & Ketentuan terlebih dahulu.');
+          hasError = true;
+        }
+      } else {
+        if (!user) {
+          setFieldError('username', 'Masukkan username terlebih dahulu.');
+          hasError = true;
+        }
+        if (!pass) {
+          setFieldError('password', 'Masukkan password terlebih dahulu.');
+          hasError = true;
         }
       }
 
-      verifyText.textContent = isRegister ? 'Membuat akun...' : 'Memverifikasi sesi...';
-      verifyOverlay.classList.add('show');
+      if (hasError) {
+        triggerShake();
+        return;
+      }
 
-      setTimeout(() => {
-        verifyOverlay.classList.remove('show');
+      isSubmitting = true;
+      submitBtn.disabled = true;
+      switchModeBtn.disabled = true;
+      setLoading(true, isRegister ? 'Mendaftarkan akun...' : 'Memverifikasi sesi...');
+
+      try {
+        await delay(650);
+
         if (isRegister) {
-          showToast(`Akun "${user}" siap digunakan (simulasi).`, 'success');
-          switchModeBtn.click();
+          const result = await AuthService.register(user, pass);
+          if (!result.ok) {
+            if (result.field) {
+              setFieldError(result.field, result.message);
+            } else {
+              setAlert(formAlert, result.message);
+            }
+            triggerShake();
+            return;
+          }
+
+          applyAuthMode(false);
+          usernameInput.value = result.user.username;
+          passwordInput.value = '';
+          rememberToggle.checked = true;
+          passwordInput.focus();
+          showToast(`Akun "${result.user.username}" berhasil dibuat! Silakan login.`, 'success');
         } else {
-          showToast(`Selamat datang kembali, ${user}!`, 'success');
+          const result = await AuthService.login(user, pass, rememberToggle.checked);
+          if (!result.ok) {
+            setAlert(formAlert, result.message);
+            triggerShake();
+            return;
+          }
+
+          passwordInput.value = '';
+          renderSessionView({ user: result.user, session: result.session });
+          showToast(`Selamat datang, ${result.user.username}!`, 'success');
         }
-      }, 1300);
+      } catch {
+        setAlert(formAlert, 'Terjadi kendala saat memproses autentikasi. Coba lagi.');
+        triggerShake();
+      } finally {
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        switchModeBtn.disabled = false;
+        setLoading(false);
+      }
     });
 
-    // ====== 8. MODAL SYARAT & KETENTUAN ======
-    const tosModal = document.getElementById('tosModal');
-    const openTosBtn = document.getElementById('openTosBtn');
-    const closeTosBtn = document.getElementById('closeTosBtn');
+    // =========================================================================
+    // LOGOUT, GANTI PASSWORD, HAPUS AKUN
+    // =========================================================================
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      AuthService.logout();
+      renderAuthView();
+      showToast('Berhasil keluar dari sesi.', 'info');
+    });
 
-    function openTos() {
-      tosModal.classList.add('open');
-      tosModal.setAttribute('aria-hidden', 'false');
+    const changePassForm = document.getElementById('changePassForm');
+    const changePassAlert = document.getElementById('changePassAlert');
+    const savePassBtn = document.getElementById('savePassBtn');
+
+    function resetChangePassForm() {
+      changePassForm.reset();
+      setAlert(changePassAlert, '');
+      setFieldError('oldPassword', '');
+      setFieldError('newPassword', '');
+      setFieldError('confirmNewPassword', '');
+      resetPasswordVisibility(['oldPassword', 'newPassword', 'confirmNewPassword']);
+    }
+
+    document.getElementById('openChangePassBtn').addEventListener('click', () => {
+      resetChangePassForm();
+      openModal('changePassModal');
+    });
+
+    changePassForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentAuth) return;
+
+      setAlert(changePassAlert, '');
+      setFieldError('oldPassword', '');
+      setFieldError('newPassword', '');
+      setFieldError('confirmNewPassword', '');
+
+      const oldPass = document.getElementById('oldPassword').value;
+      const newPass = document.getElementById('newPassword').value;
+      const confirmNew = document.getElementById('confirmNewPassword').value;
+
+      let hasError = false;
+      if (!oldPass) {
+        setFieldError('oldPassword', 'Masukkan password lama.');
+        hasError = true;
+      }
+      const newPassErr = validateNewPassword(newPass, currentAuth.user.username);
+      if (newPassErr) {
+        setFieldError('newPassword', newPassErr);
+        hasError = true;
+      }
+      if (!confirmNew) {
+        setFieldError('confirmNewPassword', 'Ulangi password baru.');
+        hasError = true;
+      } else if (newPass !== confirmNew) {
+        setFieldError('confirmNewPassword', 'Konfirmasi password baru tidak cocok.');
+        hasError = true;
+      }
+      if (hasError) return;
+
+      savePassBtn.disabled = true;
+      setLoading(true, 'Menyimpan password...');
+      try {
+        await delay(500);
+        const res = await AuthService.changePassword(currentAuth.user.usernameLower, oldPass, newPass);
+        if (!res.ok) {
+          if (res.field) setFieldError(res.field, res.message);
+          else setAlert(changePassAlert, res.message);
+          return;
+        }
+        closeModal('changePassModal');
+        showToast('Password berhasil diperbarui.', 'success');
+      } finally {
+        savePassBtn.disabled = false;
+        setLoading(false);
+      }
+    });
+
+    document.getElementById('openDeleteAccBtn').addEventListener('click', () => {
+      if (!currentAuth) return;
+      document.getElementById('deleteTargetName').textContent = `@${currentAuth.user.username}`;
+      openModal('deleteAccModal');
+    });
+
+    document.getElementById('confirmDeleteAccBtn').addEventListener('click', () => {
+      if (!currentAuth) return;
+      const deletedName = currentAuth.user.username;
+      AuthService.deleteAccount(currentAuth.user.usernameLower);
+      closeModal('deleteAccModal');
+      renderAuthView();
+      showToast(`Akun "${deletedName}" telah dihapus.`, 'info');
+    });
+
+    // =========================================================================
+    // MODAL HELPER (S&K, Ganti Password, Hapus Akun)
+    // =========================================================================
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      if (!modal) return;
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
     }
 
-    function closeTos() {
-      tosModal.classList.remove('open');
-      tosModal.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      if (!modal) return;
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      const stillOpen = document.querySelector('.modal-backdrop.open');
+      if (!stillOpen) document.body.style.overflow = '';
     }
 
-    openTosBtn.addEventListener('click', openTos);
-    closeTosBtn.addEventListener('click', closeTos);
-    tosModal.addEventListener('click', (e) => {
-      if (e.target === tosModal) closeTos();
+    document.getElementById('openTosBtn').addEventListener('click', () => openModal('tosModal'));
+    document.getElementById('openTosInlineBtn').addEventListener('click', () => openModal('tosModal'));
+
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
     });
+
+    document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeModal(backdrop.id);
+      });
+    });
+
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && tosModal.classList.contains('open')) closeTos();
+      if (e.key === 'Escape') {
+        const opened = Array.from(document.querySelectorAll('.modal-backdrop.open'));
+        if (opened.length > 0) closeModal(opened[opened.length - 1].id);
+      }
+    });
+
+    // =========================================================================
+    // SPLASH SCREEN ("Membaca sesi...") & AUTO-RESTORE SESI
+    // =========================================================================
+    let splashDone = false;
+
+    function finishSplash() {
+      if (splashDone) return;
+      splashDone = true;
+
+      const active = AuthService.getActiveSession();
+      if (active) {
+        renderSessionView(active);
+      } else {
+        renderAuthView();
+      }
+
+      splashScreen.classList.add('is-hidden');
+      appShell.classList.add('visible');
+    }
+
+    const splashTimer = setTimeout(finishSplash, 1100);
+    splashScreen.addEventListener('click', () => {
+      clearTimeout(splashTimer);
+      finishSplash();
     });
   </script>
 </body>
