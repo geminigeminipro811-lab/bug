@@ -1,254 +1,343 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#060606">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Jester Project</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
   <style>
+    :root {
+      --bg-page: #0c0c0e;
+      --bg-splash: #09090b;
+      --bg-card: #1a1a1e;
+      --bg-card-border: rgba(255, 255, 255, 0.06);
+      --bg-input: #141417;
+      --border-input: #2f2f36;
+      --border-input-focus: #9b4dff;
+      --bg-secondary-btn: #212126;
+      --border-secondary-btn: #32323a;
+      --text-primary: #f4f4f6;
+      --text-secondary: #a1a1aa;
+      --text-muted: #787882;
+      --purple-1: #8b3dff;
+      --purple-2: #a855f7;
+      --purple-3: #c056f5;
+      --purple-soft: #b26bff;
+      --sheet-bg: #141418;
+      --sheet-card: #1c1c22;
+      --sheet-border: rgba(255, 255, 255, 0.07);
+    }
+
     * {
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      box-sizing: border-box;
-      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
-      width: 100%;
+    html,
+    body {
       min-height: 100%;
-      min-height: 100dvh;
-      background-color: #060606;
-      color: #ffffff;
-      -webkit-text-size-adjust: 100%;
-      text-size-adjust: 100%;
-      overscroll-behavior-y: contain;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
-    html.modal-open,
-    body.modal-open {
-      overflow: hidden;
-      overscroll-behavior: none;
-    }
-
-    .page-scroll {
-      width: 100%;
-      min-height: 100dvh;
+    body {
+      display: flex;
+      justify-content: center;
       overflow-x: hidden;
-      touch-action: pan-y;
-      padding: calc(16px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));
     }
 
-    .mobile-wrapper {
-      width: 100%;
-      max-width: 420px;
-      margin: 0 auto;
+    /* ================= SPLASH / MEMBACA SESI ================= */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-splash);
       display: flex;
       flex-direction: column;
       align-items: center;
-    }
-
-    .project-title {
-      font-size: clamp(23px, 6.2vw, 26px);
-      font-weight: 700;
-      color: #ffffff;
-      letter-spacing: -0.3px;
-      margin-bottom: 16px;
-      text-align: center;
+      justify-content: center;
+      gap: 18px;
+      z-index: 900;
       cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-      line-height: 1.2;
-      touch-action: manipulation;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
 
-    .login-card {
-      width: 100%;
-      background-color: #1c1c1e;
-      border: 1px solid #2a2a2d;
-      border-radius: 24px;
-      padding: 16px 18px 20px;
+    .splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid rgba(155, 77, 255, 0.16);
+      border-top-color: #a855f7;
+      border-right-color: #7c3aed;
+      animation: spin 0.9s linear infinite;
+    }
+
+    .splash-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: #a1a1aa;
+      letter-spacing: 0.01em;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ================= VERIFYING OVERLAY ================= */
+    .verify-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 9, 11, 0.82);
+      backdrop-filter: blur(6px);
       display: flex;
       flex-direction: column;
       align-items: center;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+      justify-content: center;
+      gap: 16px;
+      z-index: 850;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
     }
 
-    .login-card form {
+    .verify-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* ================= MAIN LAYOUT ================= */
+    .app-shell {
       width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      padding: 46px 16px 28px;
       display: flex;
       flex-direction: column;
+      justify-content: flex-start;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
     }
 
-    .purple-bar {
-      width: 54px;
+    .app-shell.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .brand-title {
+      text-align: center;
+      font-size: 31px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #f5f5f7;
+      margin-bottom: 34px;
+    }
+
+    /* ================= AUTH CARD ================= */
+    .auth-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--bg-card-border);
+      border-radius: 22px;
+      padding: 16px 20px 26px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .card-pill {
+      width: 44px;
       height: 4px;
-      background-color: #9b4dff;
-      border-radius: 99px;
-      margin-bottom: 13px;
+      border-radius: 999px;
+      margin: 2px auto 20px;
+      background: linear-gradient(90deg, #7e22ce, #a855f7, #c084fc);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.45);
     }
 
-    .card-title {
-      font-size: 18px;
+    .card-heading {
+      text-align: center;
+      font-size: 19px;
       font-weight: 700;
-      color: #ffffff;
-      margin-bottom: 14px;
-      line-height: 1.2;
-      letter-spacing: -0.1px;
+      color: var(--text-primary);
+      margin-bottom: 18px;
+      letter-spacing: -0.01em;
     }
 
-    .banner-img {
+    /* ================= BANNER ================= */
+    .banner-wrapper {
+      position: relative;
       width: 100%;
       aspect-ratio: 2.38 / 1;
-      min-height: 112px;
-      max-height: 148px;
       border-radius: 16px;
       overflow: hidden;
-      margin-bottom: 22px;
-      background: #141219;
-      border: 1px solid #2c2438;
-      flex-shrink: 0;
-      position: relative;
+      margin-bottom: 24px;
+      background: #0d0714;
+      border: 1px solid rgba(168, 85, 247, 0.18);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
 
-    .banner-img img {
+    .banner-wrapper svg,
+    .banner-wrapper img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 22%;
       display: block;
-      opacity: 0;
-      transition: opacity 0.28s ease;
     }
 
-    .banner-img img.loaded {
-      opacity: 1;
-    }
-
-    .form-group {
+    .banner-particles {
+      position: absolute;
+      inset: 0;
       width: 100%;
-      display: flex;
-      flex-direction: column;
-      margin-bottom: 13px;
+      height: 100%;
+      pointer-events: none;
     }
 
-    .form-group.last-field {
-      margin-bottom: 16px;
+    .banner-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 28px rgba(8, 3, 15, 0.65);
+    }
+
+    /* ================= FORM ================= */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group.confirm-group {
+      display: none;
+    }
+
+    .auth-card.register-mode .confirm-group {
+      display: block;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .form-label {
-      font-size: 12.5px;
-      font-weight: 400;
-      color: #a9a9b2;
-      margin-bottom: 6px;
-      user-select: none;
-      -webkit-user-select: none;
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #d4d4d8;
+      margin-bottom: 8px;
     }
 
     .input-box {
-      width: 100%;
-      height: 48px;
-      background-color: #161618;
-      border: 1px solid #323236;
-      border-radius: 13px;
+      position: relative;
       display: flex;
       align-items: center;
+      height: 52px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-input);
+      border-radius: 13px;
       padding: 0 14px;
-      gap: 10px;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .input-box:focus-within {
-      border-color: #9b4dff;
-      box-shadow: 0 0 0 1px rgba(155, 77, 255, 0.22);
+      border-color: var(--border-input-focus);
+      box-shadow: 0 0 0 3px rgba(155, 77, 255, 0.16);
     }
 
-    .input-box svg.icon {
+    .input-icon {
       width: 18px;
       height: 18px;
-      fill: none;
-      stroke: #b0b0b8;
-      stroke-width: 1.75;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+      color: #9e9ea7;
       flex-shrink: 0;
+      margin-right: 12px;
     }
 
-    .input-box input {
+    .input-field {
       flex: 1;
-      min-width: 0;
       height: 100%;
-      background: transparent !important;
+      background: transparent;
       border: none;
       outline: none;
-      color: #ffffff !important;
-      font-size: 16px;
-      font-weight: 400;
-      caret-color: #b46cff;
-    }
-
-    .input-box input::placeholder {
-      color: #82828a;
+      color: var(--text-primary);
+      font-family: inherit;
       font-size: 14.5px;
+      font-weight: 400;
+      min-width: 0;
     }
 
-    .input-box input:-webkit-autofill,
-    .input-box input:-webkit-autofill:hover,
-    .input-box input:-webkit-autofill:focus,
-    .input-box input:-webkit-autofill:active {
-      -webkit-box-shadow: 0 0 0 1000px #161618 inset !important;
-      box-shadow: 0 0 0 1000px #161618 inset !important;
-      -webkit-text-fill-color: #ffffff !important;
-      color: #ffffff !important;
-      caret-color: #b46cff;
-      transition: background-color 5000s ease-in-out 0s;
+    .input-field::placeholder {
+      color: #8f8f99;
     }
 
     .eye-btn {
-      background: none;
+      background: transparent;
       border: none;
       padding: 6px;
       margin-right: -6px;
-      display: flex;
+      color: #9e9ea7;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      flex-shrink: 0;
-      touch-action: manipulation;
+      transition: color 0.18s ease;
     }
 
-    .toggle-row {
-      width: 100%;
+    .eye-btn:hover,
+    .eye-btn:active {
+      color: var(--text-primary);
+    }
+
+    .eye-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    /* ================= TOGGLE SIMPAN LOGIN ================= */
+    .remember-row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-top: 2px;
-      margin-bottom: 16px;
+      justify-content: space-between;
+      margin: 22px 0 24px;
     }
 
-    .toggle-label {
-      font-size: 13px;
-      color: #b5b5bd;
+    .remember-label {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #c8c8d1;
       cursor: pointer;
       user-select: none;
-      -webkit-user-select: none;
-      touch-action: manipulation;
     }
 
     .switch {
       position: relative;
       display: inline-block;
-      width: 44px;
-      height: 24px;
+      width: 48px;
+      height: 26px;
       flex-shrink: 0;
-      touch-action: manipulation;
+      cursor: pointer;
     }
 
     .switch input {
-      position: absolute;
       opacity: 0;
       width: 0;
       height: 0;
@@ -256,397 +345,200 @@
 
     .slider {
       position: absolute;
-      cursor: pointer;
       inset: 0;
-      background-color: #161618;
-      border: 1.5px solid #404046;
-      transition: background-color 0.22s ease, border-color 0.22s ease;
-      border-radius: 99px;
+      background-color: #111114;
+      border: 1.5px solid #595964;
+      border-radius: 999px;
+      transition: background 0.25s ease, border-color 0.25s ease;
     }
 
     .slider::before {
+      content: '';
       position: absolute;
-      content: "";
-      height: 16px;
-      width: 16px;
+      width: 18px;
+      height: 18px;
       left: 3px;
       top: 50%;
       transform: translateY(-50%);
-      background-color: #f0f0f2;
-      transition: transform 0.22s ease, background-color 0.22s ease;
+      background-color: #f4f4f6;
       border-radius: 50%;
+      transition: transform 0.25s cubic-bezier(0.34, 1.4, 0.64, 1);
     }
 
     .switch input:checked + .slider {
-      background-color: #9333ea;
-      border-color: #a14aff;
+      background: linear-gradient(90deg, var(--purple-1), var(--purple-2));
+      border-color: transparent;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.35);
     }
 
     .switch input:checked + .slider::before {
-      transform: translate(19px, -50%);
-      background-color: #ffffff;
+      transform: translate(21px, -50%);
     }
 
-    .switch input:focus-visible + .slider {
-      outline: 2px solid #b77cff;
-      outline-offset: 2px;
-    }
-
-    /* Kotak pesan tepat di atas tombol submit (seperti di video) */
-    .msg-box {
+    /* ================= BUTTONS ================= */
+    .btn-primary {
       width: 100%;
-      font-size: 13px;
-      font-weight: 400;
-      padding: 11px 14px;
-      border-radius: 12px;
-      margin-bottom: 14px;
-      display: none;
-      text-align: left;
-      line-height: 1.4;
-      overflow-wrap: anywhere;
-    }
-
-    .msg-box.error {
-      display: block;
-      background-color: rgba(96, 28, 28, 0.28);
-      border: 1px solid rgba(208, 72, 72, 0.36);
-      color: #cf6262;
-    }
-
-    .msg-box.success {
-      display: block;
-      background-color: rgba(24, 96, 48, 0.24);
-      border: 1px solid rgba(64, 200, 108, 0.35);
-      color: #7ee89d;
-    }
-
-    .msg-box.warning {
-      display: block;
-      background-color: rgba(98, 74, 18, 0.28);
-      border: 1px solid rgba(225, 178, 56, 0.36);
-      color: #f0cb72;
-    }
-
-    .btn-login {
-      width: 100%;
-      height: 48px;
+      height: 52px;
       border: none;
-      border-radius: 14px;
-      background: linear-gradient(180deg, #b94cff 0%, #962eff 52%, #851fff 100%);
+      border-radius: 13px;
+      background: linear-gradient(95deg, #8b3dff 0%, #a04df7 50%, #c056f5 100%);
       color: #ffffff;
-      font-size: 14.5px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: manipulation;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.42),
-        inset 0 -2px 0 rgba(0, 0, 0, 0.2),
-        0 6px 18px rgba(146, 46, 255, 0.34);
-      transition: transform 0.1s ease, filter 0.15s ease, opacity 0.2s ease;
-    }
-
-    .btn-login:active {
-      transform: scale(0.985);
-      filter: brightness(0.95);
-    }
-
-    .btn-login:disabled {
-      cursor: not-allowed;
-      transform: none;
-      opacity: 0.92;
-    }
-
-    .btn-content {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(155, 77, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.14s ease, filter 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .btn-login svg {
-      width: 16px;
-      height: 16px;
-      fill: none;
-      stroke: #ffffff;
-      stroke-width: 2.1;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 10px 28px rgba(155, 77, 255, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
 
-    .btn-spinner {
-      display: none;
+    .btn-primary:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary svg {
       width: 18px;
       height: 18px;
-      border: 2.2px solid rgba(255, 255, 255, 0.3);
-      border-top-color: #ffffff;
-      border-radius: 50%;
-      animation: spin 0.65s linear infinite;
-    }
-
-    .btn-login.loading .btn-content {
-      display: none;
-    }
-
-    .btn-login.loading .btn-spinner {
-      display: inline-block;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
     }
 
     .divider {
-      width: 100%;
       display: flex;
       align-items: center;
-      margin: 14px 0;
-      user-select: none;
-      -webkit-user-select: none;
+      gap: 12px;
+      margin: 18px 0;
+      color: #8f8f99;
+      font-size: 12.5px;
+      font-weight: 500;
     }
 
     .divider::before,
     .divider::after {
-      content: "";
+      content: '';
       flex: 1;
       height: 1px;
-      background-color: #2d2d32;
+      background-color: #2d2d34;
     }
 
-    .divider span {
-      padding: 0 12px;
-      font-size: 12.5px;
-      color: #8f8f97;
-    }
-
-    .btn-register {
+    .btn-secondary {
       width: 100%;
-      height: 48px;
-      border-radius: 14px;
-      background-color: #25232b;
-      border: 1px solid #393442;
-      color: #ffffff;
+      height: 50px;
+      border-radius: 13px;
+      background-color: var(--bg-secondary-btn);
+      border: 1px solid var(--border-secondary-btn);
+      color: #f4f4f6;
+      font-family: inherit;
       font-size: 14.5px;
       font-weight: 600;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: manipulation;
-      transition: transform 0.1s ease, background-color 0.15s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
     }
 
-    .btn-register:active {
+    .btn-secondary:hover {
+      background-color: #292930;
+      border-color: #3f3f4a;
+    }
+
+    .btn-secondary:active {
       transform: scale(0.985);
-      background-color: #2d2a34;
     }
 
-    .btn-register svg {
-      width: 17px;
-      height: 17px;
-      fill: none;
-      stroke: #ffffff;
-      stroke-width: 1.9;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+    .btn-secondary svg {
+      width: 18px;
+      height: 18px;
+      color: #e4e4e7;
     }
 
-    .footer {
-      margin-top: 14px;
+    /* ================= FOOTER ================= */
+    .app-footer {
       text-align: center;
-      font-size: 11.5px;
-      line-height: 1.55;
-      color: #9e9ea6;
-      padding-bottom: 6px;
-      user-select: none;
-      -webkit-user-select: none;
+      margin-top: 22px;
+      padding-bottom: 10px;
     }
 
-    .footer a {
-      color: #9b4dff;
-      text-decoration: underline;
-      font-weight: 500;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .footer p {
-      color: #9d9da5;
-      font-size: 11.5px;
-      margin-top: 1px;
-    }
-
-    .admin-dot {
-      font-size: 10px;
-      color: #36363a;
-      cursor: pointer;
+    .tos-link {
       background: none;
       border: none;
-      padding: 4px 10px;
-      touch-action: manipulation;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* Admin Panel */
-    .admin-card {
-      width: 100%;
-      background-color: #1c1c1e;
-      border: 1px solid #2a2a2d;
-      border-radius: 24px;
-      padding: 20px 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
-    }
-
-    .admin-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      gap: 8px;
-    }
-
-    .admin-title {
-      font-size: 18px;
+      color: #a855f7;
+      font-family: inherit;
+      font-size: 13px;
       font-weight: 700;
-    }
-
-    .admin-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 55dvh;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-    }
-
-    .admin-empty {
-      text-align: center;
-      color: #888;
-      font-size: 13px;
-      padding: 24px 10px;
-    }
-
-    .user-item {
-      background: #161618;
-      border: 1px solid #303034;
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .user-info {
-      display: flex;
-      flex-direction: column;
-      font-size: 13px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .user-info strong {
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-
-    .user-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .badge {
-      font-size: 10px;
-      padding: 2px 8px;
-      border-radius: 20px;
-      font-weight: 600;
-      text-transform: uppercase;
-      margin-top: 4px;
-      width: fit-content;
-    }
-
-    .badge.pending {
-      background: rgba(255, 200, 60, 0.14);
-      color: #ffe08a;
-      border: 1px solid rgba(255, 200, 60, 0.36);
-    }
-
-    .badge.approved {
-      background: rgba(60, 255, 120, 0.12);
-      color: #8affb0;
-      border: 1px solid rgba(60, 255, 120, 0.34);
-    }
-
-    .admin-btn {
-      background: #2a1447;
-      color: #c28eff;
-      border: 1px solid #7232d6;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
       cursor: pointer;
-      touch-action: manipulation;
+      padding: 4px 8px;
+      transition: color 0.18s ease;
     }
 
-    .admin-btn.danger {
-      background: rgba(255, 60, 60, 0.12);
-      color: #ff8a8a;
-      border-color: rgba(255, 60, 60, 0.38);
+    .tos-link:hover {
+      color: #c084fc;
     }
 
-    /* Modal S&K */
-    .modal-overlay {
+    .credit-text {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ================= BOTTOM SHEET MODAL (S&K) ================= */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.68);
-      z-index: 999;
-      display: none;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
       align-items: flex-end;
       justify-content: center;
+      z-index: 950;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
     }
 
-    .modal-overlay.active {
-      display: flex;
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
     }
 
     .bottom-sheet {
       width: 100%;
-      max-width: 440px;
-      max-height: 86dvh;
-      background-color: #141416;
-      border-top-left-radius: 22px;
-      border-top-right-radius: 22px;
-      border-top: 1px solid #2e2e32;
+      max-width: 430px;
+      max-height: 82dvh;
+      background-color: var(--sheet-bg);
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: none;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-      animation: slideUp 0.25s ease-out;
+      transform: translateY(100%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.65);
     }
 
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
+    .modal-backdrop.open .bottom-sheet {
+      transform: translateY(0);
     }
 
     .sheet-handle {
       width: 42px;
       height: 4px;
-      background-color: #55555c;
-      border-radius: 99px;
-      margin: 10px auto 6px;
+      border-radius: 999px;
+      background-color: #464652;
+      margin: 12px auto 14px;
       flex-shrink: 0;
     }
 
@@ -654,842 +546,738 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 18px 14px;
-      border-bottom: 1px solid #26262a;
+      padding: 0 20px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
       flex-shrink: 0;
     }
 
-    .sheet-header-left {
+    .sheet-title-wrap {
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .sheet-header-left .gavel-icon {
-      width: 21px;
-      height: 21px;
-      stroke: #9b4dff;
-      fill: none;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+    .sheet-shield {
+      width: 22px;
+      height: 22px;
+      color: #a855f7;
+      filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.45));
     }
 
     .sheet-title {
-      font-size: 15.5px;
-      font-weight: 700;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
       color: #ffffff;
-      letter-spacing: 0.7px;
+      text-transform: uppercase;
     }
 
     .sheet-close {
-      background: none;
+      background: transparent;
       border: none;
-      cursor: pointer;
-      padding: 4px;
-      display: flex;
+      color: #a1a1aa;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      touch-action: manipulation;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    .sheet-close svg {
-      width: 20px;
-      height: 20px;
-      stroke: #a0a0a8;
-      fill: none;
-      stroke-width: 2;
-      stroke-linecap: round;
+    .sheet-close:hover {
+      background-color: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
     }
 
-    .sheet-content {
-      padding: 16px 14px calc(24px + env(safe-area-inset-bottom));
+    .sheet-body {
+      padding: 18px 18px 28px;
       overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
+      scrollbar-width: thin;
+      scrollbar-color: #3f3f4c transparent;
     }
 
-    .snk-card {
-      background-color: #1c1c1e;
-      border: 1px solid #323236;
-      border-radius: 14px;
-      padding: 14px 14px 15px;
+    .sheet-body::-webkit-scrollbar {
+      width: 4px;
     }
 
-    .snk-card-header {
+    .sheet-body::-webkit-scrollbar-thumb {
+      background: #3f3f4c;
+      border-radius: 999px;
+    }
+
+    .term-card {
+      background-color: var(--sheet-card);
+      border: 1px solid var(--sheet-border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .term-head {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
-    .snk-badge {
-      width: 26px;
-      height: 26px;
+    .term-badge {
+      width: 28px;
+      height: 28px;
       border-radius: 8px;
-      background-color: #2a1447;
-      border: 1px solid #6f2cd6;
-      color: #b77cff;
+      background-color: #291a3d;
+      border: 1px solid #4c2882;
+      color: #c084fc;
       font-size: 13px;
-      font-weight: 700;
-      display: flex;
+      font-weight: 800;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
 
-    .snk-card-title {
-      font-size: 14px;
+    .term-title {
+      font-size: 14.5px;
       font-weight: 700;
-      color: #ffffff;
+      color: #f4f4f6;
     }
 
-    .snk-card-body {
-      font-size: 12.8px;
-      line-height: 1.6;
-      color: #c2c2ca;
-      padding-left: 38px;
+    .term-desc {
+      font-size: 13px;
+      line-height: 1.58;
+      color: #b4b4bf;
     }
 
-    @media (max-width: 360px) {
-      .login-card {
-        padding: 14px 14px 18px;
-        border-radius: 22px;
+    .sheet-watermark {
+      text-align: center;
+      padding: 6px 0 2px;
+      color: #4f4f5c;
+      line-height: 1.45;
+    }
+
+    .sheet-watermark .wm-title {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .sheet-watermark .wm-sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      opacity: 0.75;
+    }
+
+    /* ================= TOAST ================= */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(390px, calc(100% - 32px));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #201a2a;
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      color: #f4f4f6;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn 0.25s ease forwards;
+    }
+
+    .toast.error {
+      background: #29181d;
+      border-color: rgba(244, 63, 94, 0.45);
+    }
+
+    .toast.success {
+      background: #172620;
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    .toast.hide {
+      animation: toastOut 0.22s ease forwards;
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.97);
       }
-      .banner-img {
-        margin-bottom: 16px;
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
       }
-      .snk-card-body {
-        padding-left: 0;
+    }
+
+    @keyframes toastOut {
+      from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.97);
       }
     }
   </style>
 </head>
 <body>
 
-  <div class="page-scroll">
-    <div class="mobile-wrapper">
-      <h1 class="project-title" id="projectTitle" title="Klik 3x untuk Admin">Jester Project</h1>
-
-      <!-- LOGIN USER -->
-      <div class="login-card" id="loginPage">
-        <div class="purple-bar"></div>
-        <h2 class="card-title">Login</h2>
-
-        <div class="banner-img">
-          <img
-            src="https://cdnn.ikyyxd.my.id/storage/5c4459c302f310606f193a41af8d42a8.webp?preview=true"
-            alt="Jester Banner"
-            decoding="async"
-            class="banner-asset"
-          >
-        </div>
-
-        <form id="loginForm" novalidate>
-          <div class="form-group">
-            <label class="form-label" for="loginUsername">Username</label>
-            <div class="input-box">
-              <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              <input type="text" placeholder="Username" id="loginUsername" autocomplete="off" autocapitalize="none" spellcheck="false">
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="passLogin">Password</label>
-            <div class="input-box">
-              <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <input type="password" placeholder="Password" id="passLogin" data-password="true" autocomplete="new-password">
-              <button type="button" class="eye-btn" aria-label="Tampilkan password" onclick="togglePassword('passLogin', this)">
-                <svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="toggle-row">
-            <label class="toggle-label" for="rememberMe">Simpan login</label>
-            <label class="switch">
-              <input type="checkbox" id="rememberMe">
-              <span class="slider"></span>
-            </label>
-          </div>
-
-          <div id="loginMsg" class="msg-box" role="alert"></div>
-
-          <button type="submit" class="btn-login" id="loginSubmitBtn">
-            <span class="btn-content">
-              Login
-              <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
-            </span>
-            <span class="btn-spinner" aria-hidden="true"></span>
-          </button>
-
-          <div class="divider"><span>atau</span></div>
-
-          <button type="button" class="btn-register" onclick="showPage('register')">
-            <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
-            Daftar
-          </button>
-        </form>
-      </div>
-
-      <!-- REGISTER -->
-      <div class="login-card hidden" id="registerPage">
-        <div class="purple-bar"></div>
-        <h2 class="card-title">Register</h2>
-
-        <div class="banner-img">
-          <img
-            src="https://cdnn.ikyyxd.my.id/storage/5c4459c302f310606f193a41af8d42a8.webp?preview=true"
-            alt="Jester Banner"
-            decoding="async"
-            class="banner-asset"
-          >
-        </div>
-
-        <form id="registerForm" novalidate>
-          <div class="form-group">
-            <label class="form-label" for="regUsername">Username</label>
-            <div class="input-box">
-              <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              <input type="text" placeholder="Username" id="regUsername" autocomplete="off" autocapitalize="none" spellcheck="false">
-            </div>
-          </div>
-
-          <div class="form-group last-field">
-            <label class="form-label" for="passReg">Password</label>
-            <div class="input-box">
-              <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <input type="password" placeholder="Password" id="passReg" data-password="true" autocomplete="new-password">
-              <button type="button" class="eye-btn" aria-label="Tampilkan password" onclick="togglePassword('passReg', this)">
-                <svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <div id="registerMsg" class="msg-box" role="alert"></div>
-
-          <button type="submit" class="btn-login" id="regSubmitBtn">
-            <span class="btn-content">
-              Daftar
-              <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
-            </span>
-            <span class="btn-spinner" aria-hidden="true"></span>
-          </button>
-
-          <div class="divider"><span>atau</span></div>
-
-          <button type="button" class="btn-register" onclick="showPage('login')">
-            <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-            Login
-          </button>
-        </form>
-      </div>
-
-      <!-- LOGIN ADMIN -->
-      <div class="login-card hidden" id="adminLoginPage">
-        <div class="purple-bar"></div>
-        <h2 class="card-title">Admin Login</h2>
-
-        <form id="adminLoginForm" novalidate>
-          <div class="form-group">
-            <label class="form-label" for="adminUsername">Username Admin</label>
-            <div class="input-box">
-              <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              <input type="text" placeholder="Admin Username" id="adminUsername" autocomplete="off" autocapitalize="none" spellcheck="false">
-            </div>
-          </div>
-
-          <div class="form-group last-field">
-            <label class="form-label" for="adminPass">Password Admin</label>
-            <div class="input-box">
-              <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <input type="password" placeholder="Admin Password" id="adminPass" data-password="true" autocomplete="new-password">
-              <button type="button" class="eye-btn" aria-label="Tampilkan password" onclick="togglePassword('adminPass', this)">
-                <svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <div id="adminLoginMsg" class="msg-box" role="alert"></div>
-
-          <button type="submit" class="btn-login" id="adminSubmitBtn">
-            <span class="btn-content">
-              Masuk Admin
-              <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
-            </span>
-            <span class="btn-spinner" aria-hidden="true"></span>
-          </button>
-
-          <div class="divider"><span>atau</span></div>
-
-          <button type="button" class="btn-register" onclick="showPage('login')">
-            <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-            Kembali ke Login
-          </button>
-        </form>
-      </div>
-
-      <!-- ADMIN PANEL -->
-      <div class="admin-card hidden" id="adminPage">
-        <div class="admin-header">
-          <div class="admin-title">Admin Panel</div>
-          <div>
-            <button type="button" class="admin-btn danger" onclick="adminLogout()">Logout</button>
-          </div>
-        </div>
-        <div class="admin-list" id="adminUserList"></div>
-      </div>
-
-      <div class="footer">
-        <a href="#" id="openSnkLink">Syarat &amp; Ketentuan</a>
-        <p>Jester Project · Dibuat oleh kurrxd</p>
-        <button type="button" class="admin-dot" aria-label="Akses Admin" onclick="requestAdmin()">•</button>
-      </div>
-    </div>
+  <!-- Splash Screen: Membaca sesi... (Klik untuk lewati) -->
+  <div class="splash-screen" id="splashScreen" title="Klik untuk melewati">
+    <div class="spinner"></div>
+    <p class="splash-text">Membaca sesi...</p>
   </div>
 
-  <!-- MODAL S&K -->
-  <div class="modal-overlay" id="snkModal" role="dialog" aria-modal="true" aria-labelledby="snkTitle">
-    <div class="bottom-sheet">
+  <!-- Verify Loading Overlay -->
+  <div class="verify-overlay" id="verifyOverlay">
+    <div class="spinner"></div>
+    <p class="splash-text" id="verifyText">Memverifikasi sesi...</p>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Main Content -->
+  <main class="app-shell" id="appShell">
+    <h1 class="brand-title">Jester Project</h1>
+
+    <section class="auth-card" id="authCard">
+      <div class="card-pill"></div>
+      <h2 class="card-heading" id="cardHeading">Login</h2>
+
+      <!-- Banner Jester + Efek Partikel Ungu -->
+      <div class="banner-wrapper">
+        <!--
+          Ganti SVG di bawah dengan gambar PNG/JPG milikmu sendiri jika diinginkan:
+          <img src="banner-jester.png" alt="Jester Project Banner" />
+        -->
+        <svg viewBox="0 0 800 340" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-label="Ilustrasi Jester Ungu">
+          <defs>
+            <radialGradient id="bgAura" cx="50%" cy="48%" r="60%">
+              <stop offset="0%" stop-color="#4c1d95" stop-opacity="0.95" />
+              <stop offset="45%" stop-color="#1e1038" stop-opacity="0.98" />
+              <stop offset="100%" stop-color="#090510" />
+            </radialGradient>
+            <radialGradient id="flameGlowL" cx="24%" cy="62%" r="36%">
+              <stop offset="0%" stop-color="#c026d3" stop-opacity="0.85" />
+              <stop offset="48%" stop-color="#7e22ce" stop-opacity="0.4" />
+              <stop offset="100%" stop-color="#090510" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="flameGlowR" cx="76%" cy="62%" r="36%">
+              <stop offset="0%" stop-color="#a855f7" stop-opacity="0.85" />
+              <stop offset="48%" stop-color="#6b21a8" stop-opacity="0.4" />
+              <stop offset="100%" stop-color="#090510" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="hairGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#cbb2ff" />
+              <stop offset="52%" stop-color="#7b5ba6" />
+              <stop offset="100%" stop-color="#2e1e47" />
+            </linearGradient>
+            <linearGradient id="collarGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#2c1d40" />
+              <stop offset="65%" stop-color="#120b1c" />
+              <stop offset="100%" stop-color="#08050c" />
+            </linearGradient>
+            <filter id="glowSoft" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Background & Glow -->
+          <rect width="800" height="340" fill="url(#bgAura)" />
+          <rect width="800" height="340" fill="url(#flameGlowL)" />
+          <rect width="800" height="340" fill="url(#flameGlowR)" />
+
+          <!-- Swirling Purple Energy Wisps -->
+          <g opacity="0.72" filter="url(#glowSoft)">
+            <path d="M90 340 C120 260, 175 245, 195 170 C210 225, 240 245, 265 340 Z" fill="#9333ea" />
+            <path d="M165 340 C190 250, 235 205, 225 130 C265 190, 295 235, 310 340 Z" fill="#c084fc" opacity="0.65" />
+            <path d="M710 340 C680 260, 625 245, 605 170 C590 225, 560 245, 535 340 Z" fill="#9333ea" />
+            <path d="M635 340 C610 250, 565 205, 575 130 C535 190, 505 235, 490 340 Z" fill="#c084fc" opacity="0.65" />
+          </g>
+
+          <!-- Dark Gothic Flames Foreground Accent -->
+          <g opacity="0.9">
+            <path d="M40 340 Q130 240 165 145 Q175 210 230 205 Q200 260 270 340 Z" fill="#2e1065" />
+            <path d="M760 340 Q670 240 635 145 Q625 210 570 205 Q600 260 530 340 Z" fill="#2e1065" />
+            <path d="M150 310 Q180 250 185 200 Q205 245 235 260 Q210 295 225 335 Z" fill="#a855f7" opacity="0.45" />
+            <path d="M650 310 Q620 250 615 200 Q595 245 565 260 Q590 295 575 335 Z" fill="#a855f7" opacity="0.45" />
+          </g>
+
+          <!-- Jester Curved Horns / Hat Silhoette -->
+          <g>
+            <path d="M350 96 C295 45, 225 55, 198 118 C222 104, 248 92, 286 112 C308 124, 326 142, 336 160 Z" fill="#180e29" stroke="#a855f7" stroke-opacity="0.55" stroke-width="2" />
+            <path d="M450 96 C505 45, 575 55, 602 118 C578 104, 552 92, 514 112 C492 124, 474 142, 464 160 Z" fill="#180e29" stroke="#a855f7" stroke-opacity="0.55" stroke-width="2" />
+            <circle cx="200" cy="119" r="9" fill="#d8b4fe" filter="url(#glowSoft)" />
+            <circle cx="600" cy="119" r="9" fill="#d8b4fe" filter="url(#glowSoft)" />
+          </g>
+
+          <!-- Shoulders & Ruffled Jester Collar -->
+          <path d="M210 340 C240 278, 300 245, 400 242 C500 245, 560 278, 590 340 Z" fill="#0d0815" />
+          <path d="M286 270 L328 242 L352 276 L378 244 L400 282 L422 244 L448 276 L472 242 L514 270 L488 308 L448 292 L424 328 L400 296 L376 328 L352 292 L312 308 Z" fill="url(#collarGrad)" stroke="#a855f7" stroke-opacity="0.65" stroke-width="1.6" stroke-linejoin="round" />
+
+          <!-- Neck -->
+          <path d="M376 218 L424 218 L432 268 L368 268 Z" fill="#23192e" />
+
+          <!-- Back Hair Volume -->
+          <path d="M310 156 C308 86, 355 56, 400 56 C445 56, 492 86, 490 156 L512 222 L478 206 L466 244 L442 220 L358 220 L334 244 L322 206 L288 222 Z" fill="#241638" />
+
+          <!-- Face Shape -->
+          <path d="M342 132 C342 110, 458 110, 458 132 C458 175, 444 210, 400 232 C356 210, 342 175, 342 132 Z" fill="#cfc3de" />
+          <!-- Face Shadow -->
+          <path d="M342 132 C346 156, 400 170, 458 132 L458 158 C430 178, 370 178, 342 158 Z" fill="#9a86b3" opacity="0.52" />
+
+          <!-- Glowing Anime Eyes -->
+          <g>
+            <!-- Left Eye -->
+            <path d="M356 164 Q372 152 389 162 Q373 176 356 164 Z" fill="#140920" />
+            <ellipse cx="374" cy="163" rx="6.5" ry="7" fill="#c084fc" filter="url(#glowSoft)" />
+            <ellipse cx="374" cy="163" rx="2.6" ry="3.2" fill="#f5e1ff" />
+            <!-- Right Eye -->
+            <path d="M444 164 Q428 152 411 162 Q427 176 444 164 Z" fill="#140920" />
+            <ellipse cx="426" cy="163" rx="6.5" ry="7" fill="#c084fc" filter="url(#glowSoft)" />
+            <ellipse cx="426" cy="163" rx="2.6" ry="3.2" fill="#f5e1ff" />
+          </g>
+
+          <!-- Subtle Jester Mark + Nose + Smirk -->
+          <path d="M373 176 L375 184 L371 184 Z" fill="#5b21b6" opacity="0.7" />
+          <path d="M427 176 L429 184 L425 184 Z" fill="#5b21b6" opacity="0.7" />
+          <path d="M399 178 L401 186" stroke="#7c6896" stroke-width="1.4" stroke-linecap="round" />
+          <path d="M384 202 Q401 212 418 198" fill="none" stroke="#311c47" stroke-width="2.2" stroke-linecap="round" />
+
+          <!-- Front Messy Anime Bangs -->
+          <path d="M322 146 C318 88, 355 56, 400 56 C445 56, 482 88, 478 146 L466 198 L452 148 L442 178 L428 128 L414 162 L400 118 L385 164 L370 132 L354 178 L344 146 L332 196 Z" fill="url(#hairGrad)" />
+          <path d="M352 106 Q398 76 448 106" fill="none" stroke="#e9d5ff" stroke-width="2.4" stroke-opacity="0.45" stroke-linecap="round" />
+        </svg>
+
+        <canvas class="banner-particles" id="particleCanvas"></canvas>
+        <div class="banner-vignette"></div>
+      </div>
+
+      <!-- Form Login / Daftar -->
+      <form id="authForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="username">Username</label>
+          <div class="input-box">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path>
+            </svg>
+            <input
+              type="text"
+              id="username"
+              class="input-field"
+              placeholder="Username"
+              autocomplete="username"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-box">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+            </svg>
+            <input
+              type="password"
+              id="password"
+              class="input-field"
+              placeholder="Password"
+              autocomplete="current-password"
+            />
+            <button type="button" class="eye-btn" id="togglePassword" aria-label="Tampilkan password">
+              <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Khusus mode Daftar -->
+        <div class="form-group confirm-group">
+          <label class="form-label" for="confirmPassword">Konfirmasi Password</label>
+          <div class="input-box">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <input
+              type="password"
+              id="confirmPassword"
+              class="input-field"
+              placeholder="Ulangi password"
+              autocomplete="new-password"
+            />
+          </div>
+        </div>
+
+        <div class="remember-row" id="rememberRow">
+          <label class="remember-label" for="rememberToggle">Simpan login</label>
+          <label class="switch">
+            <input type="checkbox" id="rememberToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn-primary" id="submitBtn">
+          <span id="submitBtnText">Login</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"></path>
+            <path d="m13 6 6 6-6 6"></path>
+          </svg>
+        </button>
+
+        <div class="divider">atau</div>
+
+        <button type="button" class="btn-secondary" id="switchModeBtn">
+          <svg id="switchBtnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <line x1="19" y1="8" x2="19" y2="14"></line>
+            <line x1="22" y1="11" x2="16" y2="11"></line>
+          </svg>
+          <span id="switchBtnText">Daftar</span>
+        </button>
+      </form>
+    </section>
+
+    <footer class="app-footer">
+      <button type="button" class="tos-link" id="openTosBtn">Syarat &amp; Ketentuan</button>
+      <p class="credit-text">Jester Project · Dibuat oleh kurrxd</p>
+    </footer>
+  </main>
+
+  <!-- Bottom Sheet Modal: SYARAT & KETENTUAN -->
+  <div class="modal-backdrop" id="tosModal" aria-hidden="true">
+    <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="tosTitle">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
-        <div class="sheet-header-left">
-          <svg class="gavel-icon" viewBox="0 0 24 24"><path d="M14 13l-7.5 7.5a2.12 2.12 0 1 1-3-3L11 10"/><path d="M9 5l6-3 7 7-3 6-10-10z"/><path d="M15 9l-4 4"/></svg>
-          <span class="sheet-title" id="snkTitle">SYARAT &amp; KETENTUAN</span>
+        <div class="sheet-title-wrap">
+          <svg class="sheet-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <h3 class="sheet-title" id="tosTitle">SYARAT &amp; KETENTUAN</h3>
         </div>
-        <button type="button" class="sheet-close" aria-label="Tutup" onclick="closeSnk()">
-          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <button type="button" class="sheet-close" id="closeTosBtn" aria-label="Tutup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
         </button>
       </div>
 
-      <div class="sheet-content">
-        <div class="snk-card"><div class="snk-card-header"><div class="snk-badge">1</div><div class="snk-card-title">Tanggung Jawab Penggunaan</div></div><div class="snk-card-body">Aplikasi disediakan untuk tujuan edukasi dan riset. Segala bentuk penyalahgunaan menjadi tanggung jawab penuh pengguna. Pengembang tidak bertanggung jawab atas konsekuensi hukum maupun teknis yang timbul.</div></div>
-        <div class="snk-card"><div class="snk-card-header"><div class="snk-badge">2</div><div class="snk-card-title">Keamanan Akun</div></div><div class="snk-card-body">Setiap akun berada di bawah kendali mutlak pemiliknya. Staff, CS, dan Admin bukan penyimpan akun — tidak bisa memulihkan akses tanpa verifikasi resmi. Lupa password atau akun hilang bukan urusan staff kecuali melalui proses Live Admin dengan bukti kepemilikan.</div></div>
-        <div class="snk-card"><div class="snk-card-header"><div class="snk-badge">3</div><div class="snk-card-title">Larangan Redistribusi</div></div><div class="snk-card-body">Jester merupakan perangkat lunak gratis dan tertutup. Dilarang keras memperjualbelikan, menyewakan, ataupun mendistribusikan ulang aplikasi ini dalam bentuk apapun.</div></div>
-        <div class="snk-card"><div class="snk-card-header"><div class="snk-badge">4</div><div class="snk-card-title">Pelaporan Gangguan</div></div><div class="snk-card-body">Apabila menemui kendala teknis, galat, atau perilaku tak wajar, segera hubungi Customer Services melalui menu yang tersedia. Hindari melakukan perbaikan mandiri yang dapat memperparah kerusakan.</div></div>
-        <div class="snk-card"><div class="snk-card-header"><div class="snk-badge">5</div><div class="snk-card-title">Etika Penggunaan</div></div><div class="snk-card-body">Gunakan aplikasi secara bijak dan proporsional. Hindari tindakan yang berpotensi merugikan pihak lain atau melanggar ketentuan platform pihak ketiga.</div></div>
-        <div class="snk-card"><div class="snk-card-header"><div class="snk-badge">6</div><div class="snk-card-title">Larangan Share Kode Redeem</div></div><div class="snk-card-body">DILARANG SHARE KODE REDEEM DI DALAM APLIKASI ATAU GLOBAL CHAT. Kode redeem bersifat pribadi/transaksi resmi — menyebarluaskan di chat, profile, atau fitur lain dalam aplikasi termasuk pelanggaran dan dapat dikenai sanksi.</div></div>
+      <div class="sheet-body">
+        <article class="term-card">
+          <div class="term-head">
+            <span class="term-badge">1</span>
+            <h4 class="term-title">Tanggung Jawab Penggunaan</h4>
+          </div>
+          <p class="term-desc">
+            Aplikasi disediakan untuk tujuan edukasi dan riset. Segala bentuk penyalahgunaan menjadi tanggung jawab penuh pengguna. Pengembang tidak bertanggung jawab atas konsekuensi hukum maupun teknis yang timbul.
+          </p>
+        </article>
+
+        <article class="term-card">
+          <div class="term-head">
+            <span class="term-badge">2</span>
+            <h4 class="term-title">Keamanan Akun</h4>
+          </div>
+          <p class="term-desc">
+            Setiap akun berada di bawah kendali mutlak pemiliknya. Staff, CS, dan Admin bukan penyimpan akun — tidak bisa memulihkan akses tanpa verifikasi resmi. Lupa password atau akun hilang bukan urusan staff kecuali melalui proses Live Admin dengan bukti kepemilikan.
+          </p>
+        </article>
+
+        <article class="term-card">
+          <div class="term-head">
+            <span class="term-badge">3</span>
+            <h4 class="term-title">Larangan Redistribusi</h4>
+          </div>
+          <p class="term-desc">
+            Jester merupakan perangkat lunak gratis dan tertutup. Dilarang keras memperjualbelikan, menyewakan, atau mendistribusikan ulang aplikasi ini dalam bentuk apapun.
+          </p>
+        </article>
+
+        <article class="term-card">
+          <div class="term-head">
+            <span class="term-badge">4</span>
+            <h4 class="term-title">Pelaporan Gangguan</h4>
+          </div>
+          <p class="term-desc">
+            Apabila menemukan kendala teknis, galat, atau perilaku tak wajar, segera hubungi Customer Services melalui menu yang tersedia. Hindari melakukan perbaikan mandiri yang dapat memperparah kerusakan.
+          </p>
+        </article>
+
+        <article class="term-card">
+          <div class="term-head">
+            <span class="term-badge">5</span>
+            <h4 class="term-title">Etika Penggunaan</h4>
+          </div>
+          <p class="term-desc">
+            Gunakan aplikasi secara bijak dan proporsional. Hindari tindakan yang berpotensi merugikan pihak lain atau melanggar ketentuan platform pihak ketiga.
+          </p>
+        </article>
+
+        <article class="term-card">
+          <div class="term-head">
+            <span class="term-badge">6</span>
+            <h4 class="term-title">Larangan Share Kode Redeem</h4>
+          </div>
+          <p class="term-desc">
+            DILARANG SHARE KODE REDEEM dalam APLIKASI atau GLOBAL CHAT. Kode redeem bersifat pribadi transaksi resmi — menyebarluaskan di chat, profile, atau fitur lain dalam aplikasi termasuk pelanggaran dan dapat dikenai sanksi.
+          </p>
+        </article>
+
+        <div class="sheet-watermark">
+          <p class="wm-title">Jester Project</p>
+          <p class="wm-sub">Private · Internal</p>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    const ADMIN_CREDENTIALS = {
-      username: 'admin',
-      password: 'admin123'
-    };
+    // ====== 1. SPLASH SCREEN ("Membaca sesi...") ======
+    const splashScreen = document.getElementById('splashScreen');
+    const appShell = document.getElementById('appShell');
 
-    const RESERVED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
-    const EYE_OPEN_SVG = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
-    const EYE_OFF_SVG = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
-
-    let adminSessionActive = false;
-    let actionTimer = null;
-    let redirectTimer = null;
-    let titleClickCount = 0;
-    let titleClickTimer = null;
-
-    function safeStorageGet(storage, key) {
-      try {
-        return storage.getItem(key);
-      } catch (e) {
-        return null;
-      }
+    function finishSplash() {
+      if (splashScreen.classList.contains('hidden')) return;
+      splashScreen.classList.add('hidden');
+      appShell.classList.add('visible');
     }
 
-    function safeStorageSet(storage, key, value) {
-      try {
-        storage.setItem(key, value);
-        return true;
-      } catch (e) {
-        return false;
-      }
+    const splashTimer = setTimeout(finishSplash, 1600);
+    splashScreen.addEventListener('click', () => {
+      clearTimeout(splashTimer);
+      finishSplash();
+    });
+
+    // ====== 2. PARTIKEL BARA UNGU PADA BANNER ======
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(1, rect.width);
+      canvas.height = Math.max(1, rect.height);
     }
 
-    function safeStorageRemove(storage, key) {
-      try {
-        storage.removeItem(key);
-        return true;
-      } catch (e) {
-        return false;
-      }
+    function createParticle() {
+      const colors = ['#c084fc', '#a855f7', '#e879f9', '#d8b4fe', '#9333ea'];
+      return {
+        x: Math.random() * canvas.width,
+        y: canvas.height + Math.random() * 40,
+        r: Math.random() * 2.2 + 0.7,
+        speedY: Math.random() * 0.7 + 0.25,
+        driftX: (Math.random() - 0.5) * 0.35,
+        alpha: Math.random() * 0.65 + 0.25,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      };
     }
 
-    function isAdminLogged() {
-      return adminSessionActive || safeStorageGet(sessionStorage, 'jester_admin_logged') === '1';
+    function initParticles() {
+      resizeCanvas();
+      particles = Array.from({ length: 42 }, () => {
+        const p = createParticle();
+        p.y = Math.random() * canvas.height;
+        return p;
+      });
     }
 
-    function setAdminLogged(active) {
-      adminSessionActive = active;
-      if (active) {
-        safeStorageSet(sessionStorage, 'jester_admin_logged', '1');
-      } else {
-        safeStorageRemove(sessionStorage, 'jester_admin_logged');
-      }
-    }
-
-    function setBtnLoading(btnId, loading) {
-      const btn = document.getElementById(btnId);
-      if (!btn) return;
-      btn.disabled = loading;
-      btn.classList.toggle('loading', loading);
-    }
-
-    function clearTimers() {
-      if (actionTimer !== null) {
-        clearTimeout(actionTimer);
-        actionTimer = null;
-      }
-      if (redirectTimer !== null) {
-        clearTimeout(redirectTimer);
-        redirectTimer = null;
-      }
-      setBtnLoading('loginSubmitBtn', false);
-      setBtnLoading('regSubmitBtn', false);
-      setBtnLoading('adminSubmitBtn', false);
-    }
-
-    function showMsg(id, text, type) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = text;
-      el.className = 'msg-box ' + type;
-    }
-
-    function clearMsg(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = '';
-      el.className = 'msg-box';
-    }
-
-    function getUsers() {
-      const users = Object.create(null);
-      const raw = safeStorageGet(localStorage, 'jester_users');
-      if (!raw) return users;
-
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-          for (const key of Object.keys(parsed)) {
-            if (RESERVED_KEYS.has(key)) continue;
-            const entry = parsed[key];
-            if (entry && typeof entry === 'object' && !Array.isArray(entry) && typeof entry.password === 'string') {
-              users[key] = {
-                password: entry.password,
-                status: entry.status === 'approved' ? 'approved' : 'pending'
-              };
-            }
-          }
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of particles) {
+        p.y -= p.speedY;
+        p.x += p.driftX;
+        if (p.y < -10 || p.x < -10 || p.x > canvas.width + 10) {
+          Object.assign(p, createParticle());
         }
-      } catch (e) {
-        // Abaikan JSON korup agar aplikasi tidak crash
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = p.color;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
-      return users;
+      requestAnimationFrame(animateParticles);
     }
 
-    function saveUsers(users) {
-      return safeStorageSet(localStorage, 'jester_users', JSON.stringify(users));
+    window.addEventListener('resize', resizeCanvas);
+    initParticles();
+    animateParticles();
+
+    // ====== 3. TOAST HELPER ======
+    const toastContainer = document.getElementById('toastContainer');
+
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('hide');
+        setTimeout(() => toast.remove(), 240);
+      }, 2800);
     }
 
-    function getSavedSession() {
-      const raw = safeStorageGet(localStorage, 'jester_session');
-      if (!raw) return null;
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object' && typeof parsed.username === 'string' && parsed.username.trim()) {
-          return parsed;
-        }
-      } catch (e) {
-        // Hapus data sesi korup
-      }
-      safeStorageRemove(localStorage, 'jester_session');
-      return null;
+    // ====== 4. SHOW / HIDE PASSWORD ======
+    const passwordInput = document.getElementById('password');
+    const togglePassword = document.getElementById('togglePassword');
+    const eyeIcon = document.getElementById('eyeIcon');
+
+    togglePassword.addEventListener('click', () => {
+      const isHidden = passwordInput.type === 'password';
+      passwordInput.type = isHidden ? 'text' : 'password';
+      eyeIcon.innerHTML = isHidden
+        ? '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="2" y1="2" x2="22" y2="22"></line><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>'
+        : '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle>';
+    });
+
+    // ====== 5. SIMPAN LOGIN (LOCALSTORAGE) ======
+    const STORAGE_KEY = 'jester_project_saved_user';
+    const usernameInput = document.getElementById('username');
+    const rememberToggle = document.getElementById('rememberToggle');
+
+    const savedUser = localStorage.getItem(STORAGE_KEY);
+    if (savedUser) {
+      usernameInput.value = savedUser;
+      rememberToggle.checked = true;
     }
 
-    function handleRegister() {
-      const regBtn = document.getElementById('regSubmitBtn');
-      if (regBtn && regBtn.disabled) return;
-
-      clearMsg('registerMsg');
-      const username = document.getElementById('regUsername').value.trim();
-      const password = document.getElementById('passReg').value;
-
-      if (username.length < 3 || /\s/.test(username)) {
-        showMsg('registerMsg', 'Username minimal 3 karakter dan tidak boleh mengandung spasi.', 'error');
-        return;
+    rememberToggle.addEventListener('change', () => {
+      if (!rememberToggle.checked) {
+        localStorage.removeItem(STORAGE_KEY);
       }
-      if (RESERVED_KEYS.has(username)) {
-        showMsg('registerMsg', 'Username tidak diizinkan. Silakan gunakan yang lain.', 'error');
-        return;
-      }
-      if (password.length < 6) {
-        showMsg('registerMsg', 'Password minimal 6 karakter.', 'error');
-        return;
-      }
+    });
 
-      setBtnLoading('regSubmitBtn', true);
-      actionTimer = setTimeout(() => {
-        actionTimer = null;
-        const users = getUsers();
-        const duplicate = Object.keys(users).some(k => k.toLowerCase() === username.toLowerCase());
-        if (duplicate) {
-          setBtnLoading('regSubmitBtn', false);
-          showMsg('registerMsg', 'Username sudah terdaftar. Silakan gunakan yang lain.', 'error');
-          return;
-        }
+    // ====== 6. SWITCH MODE LOGIN <-> DAFTAR ======
+    const authCard = document.getElementById('authCard');
+    const cardHeading = document.getElementById('cardHeading');
+    const submitBtnText = document.getElementById('submitBtnText');
+    const switchModeBtn = document.getElementById('switchModeBtn');
+    const switchBtnText = document.getElementById('switchBtnText');
+    const switchBtnIcon = document.getElementById('switchBtnIcon');
+    const rememberRow = document.getElementById('rememberRow');
+    const confirmPassword = document.getElementById('confirmPassword');
 
-        users[username] = { password: password, status: 'pending' };
-        if (!saveUsers(users)) {
-          setBtnLoading('regSubmitBtn', false);
-          showMsg('registerMsg', 'Gagal menyimpan data. Penyimpanan browser penuh atau diblokir.', 'error');
-          return;
-        }
+    let isRegister = false;
 
-        setBtnLoading('regSubmitBtn', false);
-        regBtn.disabled = true;
-        showMsg('registerMsg', 'Pendaftaran berhasil! Akun menunggu persetujuan Admin.', 'success');
+    switchModeBtn.addEventListener('click', () => {
+      isRegister = !isRegister;
+      authCard.classList.toggle('register-mode', isRegister);
+      cardHeading.textContent = isRegister ? 'Daftar' : 'Login';
+      submitBtnText.textContent = isRegister ? 'Daftar Akun' : 'Login';
+      switchBtnText.textContent = isRegister ? 'Kembali ke Login' : 'Daftar';
+      rememberRow.style.display = isRegister ? 'none' : 'flex';
+      passwordInput.autocomplete = isRegister ? 'new-password' : 'current-password';
+      confirmPassword.value = '';
 
-        redirectTimer = setTimeout(() => {
-          document.getElementById('regUsername').value = '';
-          document.getElementById('passReg').value = '';
-          redirectTimer = null;
-          showPage('login');
-        }, 1200);
-      }, 450);
-    }
+      switchBtnIcon.innerHTML = isRegister
+        ? '<path d="M19 12H5"></path><path d="m11 18-6-6 6-6"></path>'
+        : '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="22" y1="11" x2="16" y2="11"></line>';
+    });
 
-    function handleLogin() {
-      const loginBtn = document.getElementById('loginSubmitBtn');
-      if (loginBtn && loginBtn.disabled) return;
+    // ====== 7. SUBMIT FORM ======
+    const authForm = document.getElementById('authForm');
+    const verifyOverlay = document.getElementById('verifyOverlay');
+    const verifyText = document.getElementById('verifyText');
 
-      clearMsg('loginMsg');
-      const username = document.getElementById('loginUsername').value.trim();
-      const password = document.getElementById('passLogin').value;
-      const remember = document.getElementById('rememberMe').checked;
+    authForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = usernameInput.value.trim();
+      const pass = passwordInput.value;
 
-      if (!username || !password) {
-        showMsg('loginMsg', 'Username dan password wajib diisi.', 'error');
+      if (!user) {
+        showToast('Masukkan username terlebih dahulu.', 'error');
+        usernameInput.focus();
         return;
       }
 
-      setBtnLoading('loginSubmitBtn', true);
-      actionTimer = setTimeout(() => {
-        actionTimer = null;
-        setBtnLoading('loginSubmitBtn', false);
+      if (pass.length < 4) {
+        showToast('Password minimal 4 karakter.', 'error');
+        passwordInput.focus();
+        return;
+      }
 
-        const users = getUsers();
-        const user = users[username];
+      if (isRegister && pass !== confirmPassword.value) {
+        showToast('Konfirmasi password tidak cocok.', 'error');
+        confirmPassword.focus();
+        return;
+      }
 
-        if (!user) {
-          showMsg('loginMsg', 'Username tidak ditemukan. Silakan daftar terlebih dahulu.', 'error');
-          return;
-        }
-        if (user.password !== password) {
-          showMsg('loginMsg', 'Password salah. Silakan coba lagi.', 'error');
-          return;
-        }
-        if (user.status !== 'approved') {
-          showMsg('loginMsg', 'Akun Anda masih menunggu persetujuan Admin.', 'warning');
-          return;
-        }
-
-        if (remember) {
-          safeStorageSet(localStorage, 'jester_session', JSON.stringify({ username, loginAt: Date.now() }));
+      if (!isRegister) {
+        if (rememberToggle.checked) {
+          localStorage.setItem(STORAGE_KEY, user);
         } else {
-          safeStorageRemove(localStorage, 'jester_session');
-        }
-        showMsg('loginMsg', 'Login berhasil! Selamat datang, ' + username + '.', 'success');
-      }, 450);
-    }
-
-    function handleAdminLogin() {
-      const adminBtn = document.getElementById('adminSubmitBtn');
-      if (adminBtn && adminBtn.disabled) return;
-
-      clearMsg('adminLoginMsg');
-      const u = document.getElementById('adminUsername').value.trim();
-      const p = document.getElementById('adminPass').value;
-
-      if (!u || !p) {
-        showMsg('adminLoginMsg', 'Username dan password admin wajib diisi.', 'error');
-        return;
-      }
-
-      setBtnLoading('adminSubmitBtn', true);
-      actionTimer = setTimeout(() => {
-        actionTimer = null;
-        if (u !== ADMIN_CREDENTIALS.username || p !== ADMIN_CREDENTIALS.password) {
-          setBtnLoading('adminSubmitBtn', false);
-          showMsg('adminLoginMsg', 'Username atau password admin salah.', 'error');
-          return;
-        }
-
-        setAdminLogged(true);
-        setBtnLoading('adminSubmitBtn', false);
-        adminBtn.disabled = true;
-        showMsg('adminLoginMsg', 'Login admin berhasil!', 'success');
-
-        redirectTimer = setTimeout(() => {
-          document.getElementById('adminUsername').value = '';
-          document.getElementById('adminPass').value = '';
-          redirectTimer = null;
-          showPage('admin');
-        }, 500);
-      }, 450);
-    }
-
-    function adminLogout() {
-      setAdminLogged(false);
-      showPage('login');
-    }
-
-    function requestAdmin() {
-      if (isAdminLogged()) {
-        showPage('admin');
-      } else {
-        showPage('adminLogin');
-      }
-    }
-
-    function togglePassword(inputId, btn) {
-      const input = document.getElementById(inputId);
-      const svg = btn ? btn.querySelector('svg') : null;
-      if (!input || !svg) return;
-
-      if (input.type === 'password') {
-        input.type = 'text';
-        svg.innerHTML = EYE_OFF_SVG;
-        btn.setAttribute('aria-label', 'Sembunyikan password');
-      } else {
-        input.type = 'password';
-        svg.innerHTML = EYE_OPEN_SVG;
-        btn.setAttribute('aria-label', 'Tampilkan password');
-      }
-    }
-
-    function resetPasswordFields() {
-      document.querySelectorAll('.input-box').forEach(box => {
-        const input = box.querySelector('input[data-password="true"]');
-        const btn = box.querySelector('.eye-btn');
-        const svg = btn ? btn.querySelector('svg') : null;
-        if (input) input.type = 'password';
-        if (svg) svg.innerHTML = EYE_OPEN_SVG;
-        if (btn) btn.setAttribute('aria-label', 'Tampilkan password');
-      });
-    }
-
-    function showPage(page) {
-      clearTimers();
-      resetPasswordFields();
-
-      ['loginPage', 'registerPage', 'adminLoginPage', 'adminPage'].forEach(id => {
-        document.getElementById(id).classList.add('hidden');
-      });
-      clearMsg('loginMsg');
-      clearMsg('registerMsg');
-      clearMsg('adminLoginMsg');
-
-      if (page === 'register') {
-        document.getElementById('registerPage').classList.remove('hidden');
-      } else if (page === 'adminLogin') {
-        document.getElementById('adminLoginPage').classList.remove('hidden');
-      } else if (page === 'admin') {
-        if (!isAdminLogged()) {
-          document.getElementById('adminLoginPage').classList.remove('hidden');
-          return;
-        }
-        document.getElementById('adminPage').classList.remove('hidden');
-        renderAdmin();
-      } else {
-        document.getElementById('loginPage').classList.remove('hidden');
-      }
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function renderAdmin() {
-      const list = document.getElementById('adminUserList');
-      const users = getUsers();
-      list.innerHTML = '';
-
-      const entries = Object.entries(users);
-      if (entries.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'admin-empty';
-        empty.textContent = 'Belum ada pengguna terdaftar.';
-        list.appendChild(empty);
-        return;
-      }
-
-      entries.forEach(([username, data]) => {
-        const isApproved = data.status === 'approved';
-
-        const item = document.createElement('div');
-        item.className = 'user-item';
-
-        const info = document.createElement('div');
-        info.className = 'user-info';
-
-        const nameEl = document.createElement('strong');
-        nameEl.textContent = username;
-
-        const badge = document.createElement('span');
-        badge.className = 'badge ' + (isApproved ? 'approved' : 'pending');
-        badge.textContent = isApproved ? 'Disetujui' : 'Menunggu';
-
-        info.appendChild(nameEl);
-        info.appendChild(badge);
-
-        const actions = document.createElement('div');
-        actions.className = 'user-actions';
-
-        if (!isApproved) {
-          const approveBtn = document.createElement('button');
-          approveBtn.type = 'button';
-          approveBtn.className = 'admin-btn';
-          approveBtn.textContent = 'Setujui';
-          approveBtn.addEventListener('click', () => approveUser(username));
-          actions.appendChild(approveBtn);
-        }
-
-        const deleteBtn = document.createElement('button');
-        deleteBtn.type = 'button';
-        deleteBtn.className = 'admin-btn danger';
-        deleteBtn.textContent = 'Hapus';
-        deleteBtn.addEventListener('click', () => deleteUser(username));
-        actions.appendChild(deleteBtn);
-
-        item.appendChild(info);
-        item.appendChild(actions);
-        list.appendChild(item);
-      });
-    }
-
-    function approveUser(username) {
-      const users = getUsers();
-      if (!users[username]) return;
-      users[username].status = 'approved';
-      if (!saveUsers(users)) {
-        alert('Gagal menyimpan perubahan ke penyimpanan browser.');
-        return;
-      }
-      renderAdmin();
-    }
-
-    function deleteUser(username) {
-      if (!confirm('Hapus akun ' + username + '?')) return;
-      const users = getUsers();
-      if (!users[username]) {
-        renderAdmin();
-        return;
-      }
-      delete users[username];
-      if (!saveUsers(users)) {
-        alert('Gagal menghapus akun dari penyimpanan browser.');
-        return;
-      }
-
-      const session = getSavedSession();
-      if (session && session.username === username) {
-        safeStorageRemove(localStorage, 'jester_session');
-        const loginInput = document.getElementById('loginUsername');
-        if (loginInput.value.trim() === username) {
-          loginInput.value = '';
-          document.getElementById('rememberMe').checked = false;
+          localStorage.removeItem(STORAGE_KEY);
         }
       }
-      renderAdmin();
-    }
 
-    function openSnk() {
-      document.getElementById('snkModal').classList.add('active');
-      document.documentElement.classList.add('modal-open');
-      document.body.classList.add('modal-open');
-    }
+      verifyText.textContent = isRegister ? 'Membuat akun...' : 'Memverifikasi sesi...';
+      verifyOverlay.classList.add('show');
 
-    function closeSnk() {
-      document.getElementById('snkModal').classList.remove('active');
-      document.documentElement.classList.remove('modal-open');
-      document.body.classList.remove('modal-open');
-    }
-
-    document.getElementById('loginForm').addEventListener('submit', e => {
-      e.preventDefault();
-      handleLogin();
-    });
-
-    document.getElementById('registerForm').addEventListener('submit', e => {
-      e.preventDefault();
-      handleRegister();
-    });
-
-    document.getElementById('adminLoginForm').addEventListener('submit', e => {
-      e.preventDefault();
-      handleAdminLogin();
-    });
-
-    document.getElementById('projectTitle').addEventListener('click', () => {
-      titleClickCount++;
-      clearTimeout(titleClickTimer);
-      if (titleClickCount >= 3) {
-        titleClickCount = 0;
-        requestAdmin();
-      } else {
-        titleClickTimer = setTimeout(() => { titleClickCount = 0; }, 600);
-      }
-    });
-
-    document.getElementById('snkModal').addEventListener('click', function(e) {
-      if (e.target === this) closeSnk();
-    });
-
-    document.getElementById('openSnkLink').addEventListener('click', e => {
-      e.preventDefault();
-      openSnk();
-    });
-
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && document.getElementById('snkModal').classList.contains('active')) {
-        closeSnk();
-      }
-    });
-
-    // Pastikan input yang sedang diketik otomatis terlihat di atas keyboard APK WebView
-    document.querySelectorAll('.input-box input').forEach(input => {
-      input.addEventListener('focus', () => {
-        setTimeout(() => {
-          input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 280);
-      });
-    });
-
-    // Fade-in banner tanpa layout jump
-    document.querySelectorAll('.banner-asset').forEach(img => {
-      if (img.complete && img.naturalWidth > 0) {
-        img.classList.add('loaded');
-      } else {
-        img.addEventListener('load', () => img.classList.add('loaded'), { once: true });
-        img.addEventListener('error', () => { img.style.display = 'none'; }, { once: true });
-      }
-    });
-
-    window.addEventListener('DOMContentLoaded', () => {
-      const session = getSavedSession();
-      if (session) {
-        const users = getUsers();
-        const user = users[session.username];
-        if (user && user.status === 'approved') {
-          document.getElementById('loginUsername').value = session.username;
-          document.getElementById('rememberMe').checked = true;
-          showMsg('loginMsg', 'Sesi tersimpan aktif untuk ' + session.username + '.', 'success');
+      setTimeout(() => {
+        verifyOverlay.classList.remove('show');
+        if (isRegister) {
+          showToast(`Akun "${user}" siap digunakan (simulasi).`, 'success');
+          switchModeBtn.click();
         } else {
-          safeStorageRemove(localStorage, 'jester_session');
+          showToast(`Selamat datang kembali, ${user}!`, 'success');
         }
-      }
+      }, 1300);
+    });
+
+    // ====== 8. MODAL SYARAT & KETENTUAN ======
+    const tosModal = document.getElementById('tosModal');
+    const openTosBtn = document.getElementById('openTosBtn');
+    const closeTosBtn = document.getElementById('closeTosBtn');
+
+    function openTos() {
+      tosModal.classList.add('open');
+      tosModal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeTos() {
+      tosModal.classList.remove('open');
+      tosModal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    openTosBtn.addEventListener('click', openTos);
+    closeTosBtn.addEventListener('click', closeTos);
+    tosModal.addEventListener('click', (e) => {
+      if (e.target === tosModal) closeTos();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && tosModal.classList.contains('open')) closeTos();
     });
   </script>
 </body>
