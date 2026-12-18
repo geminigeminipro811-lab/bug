@@ -13,16 +13,16 @@
   <style>
     :root {
       color-scheme: dark;
-      --bg-page: #0c0c0e;
+      --bg-page: #09090d;
       --bg-splash: #09090b;
-      --bg-card: #1a1a1e;
-      --bg-card-border: rgba(255, 255, 255, 0.06);
-      --bg-input: #141417;
-      --border-input: #2f2f36;
+      --bg-card: rgba(24, 24, 29, 0.90);
+      --bg-card-border: rgba(255, 255, 255, 0.07);
+      --bg-input: #141418;
+      --border-input: #2e2e36;
       --border-input-focus: #9b4dff;
       --border-error: #f43f5e;
-      --bg-secondary-btn: #212126;
-      --border-secondary-btn: #32323a;
+      --bg-secondary-btn: #212127;
+      --border-secondary-btn: #32323b;
       --text-primary: #f4f4f6;
       --text-secondary: #a1a1aa;
       --text-muted: #787882;
@@ -32,7 +32,6 @@
       --danger: #fb7185;
       --danger-bg: rgba(244, 63, 94, 0.14);
       --danger-border: rgba(244, 63, 94, 0.35);
-      --success: #34d399;
       --sheet-bg: #141418;
       --sheet-card: #1c1c22;
       --sheet-border: rgba(255, 255, 255, 0.07);
@@ -58,10 +57,24 @@
       display: flex;
       justify-content: center;
       overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 50% 24%, rgba(139, 61, 255, 0.16), transparent 52%),
+        radial-gradient(circle at 50% 88%, rgba(88, 28, 135, 0.12), transparent 48%);
+      background-attachment: fixed;
     }
 
     .hidden {
       display: none !important;
+    }
+
+    /* ================= LATAR BELAKANG BINTIK-BINTIK ================= */
+    .bg-particles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
     }
 
     /* ================= SPLASH / MEMBACA SESI ================= */
@@ -73,7 +86,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 18px;
+      gap: 16px;
       z-index: 900;
       cursor: pointer;
       transition: opacity 0.4s ease, visibility 0.4s ease;
@@ -86,8 +99,8 @@
     }
 
     .spinner {
-      width: 44px;
-      height: 44px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       border: 3px solid rgba(155, 77, 255, 0.16);
       border-top-color: #a855f7;
@@ -96,7 +109,7 @@
     }
 
     .splash-text {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 500;
       color: #a1a1aa;
       letter-spacing: 0.01em;
@@ -118,7 +131,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
+      gap: 14px;
       z-index: 850;
       opacity: 0;
       visibility: hidden;
@@ -130,18 +143,20 @@
       visibility: visible;
     }
 
-    /* ================= MAIN LAYOUT ================= */
+    /* ================= MAIN LAYOUT (LEBIH RAMPING & PAS DI LAYAR) ================= */
     .app-shell {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      max-width: 430px;
+      max-width: 344px;
       min-height: 100dvh;
-      padding: 46px 16px 28px;
+      padding: 16px 18px 18px;
       display: flex;
       flex-direction: column;
-      justify-content: flex-start;
+      justify-content: center;
       opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.42s ease, transform 0.42s ease;
+      transform: translateY(8px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
     }
 
     .app-shell.visible {
@@ -151,20 +166,23 @@
 
     .brand-title {
       text-align: center;
-      font-size: 31px;
+      font-size: 23px;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: #f5f5f7;
-      margin-bottom: 34px;
+      margin-bottom: 14px;
+      text-shadow: 0 2px 18px rgba(168, 85, 247, 0.25);
     }
 
-    /* ================= AUTH / DASHBOARD CARD ================= */
+    /* ================= AUTH / DASHBOARD CARD (KECIL & COMPACT) ================= */
     .auth-card {
       background-color: var(--bg-card);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--bg-card-border);
-      border-radius: 22px;
-      padding: 16px 20px 26px;
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+      border-radius: 18px;
+      padding: 11px 15px 16px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(168, 85, 247, 0.05);
     }
 
     .auth-card.shake {
@@ -179,20 +197,20 @@
     }
 
     .card-pill {
-      width: 44px;
-      height: 4px;
+      width: 36px;
+      height: 3.5px;
       border-radius: 999px;
-      margin: 2px auto 20px;
+      margin: 0 auto 10px;
       background: linear-gradient(90deg, #7e22ce, #a855f7, #c084fc);
-      box-shadow: 0 0 12px rgba(168, 85, 247, 0.45);
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
     }
 
     .card-heading {
       text-align: center;
-      font-size: 19px;
+      font-size: 16px;
       font-weight: 700;
       color: var(--text-primary);
-      margin-bottom: 18px;
+      margin-bottom: 10px;
       letter-spacing: -0.01em;
     }
 
@@ -200,13 +218,13 @@
     .banner-wrapper {
       position: relative;
       width: 100%;
-      aspect-ratio: 2.38 / 1;
-      border-radius: 16px;
+      aspect-ratio: 2.48 / 1;
+      border-radius: 12px;
       overflow: hidden;
-      margin-bottom: 24px;
+      margin-bottom: 13px;
       background: radial-gradient(circle at 50% 45%, #2e1065 0%, #0d0714 100%);
-      border: 1px solid rgba(168, 85, 247, 0.18);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(168, 85, 247, 0.22);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
     }
 
     .banner-wrapper img {
@@ -225,19 +243,19 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      opacity: 0.7;
+      opacity: 0.9;
     }
 
     .banner-vignette {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      box-shadow: inset 0 0 28px rgba(8, 3, 15, 0.55);
+      box-shadow: inset 0 0 22px rgba(8, 3, 15, 0.55);
     }
 
     /* ================= FORM ================= */
     .form-group {
-      margin-bottom: 16px;
+      margin-bottom: 10px;
     }
 
     .form-group.register-only {
@@ -252,7 +270,7 @@
     @keyframes fadeSlide {
       from {
         opacity: 0;
-        transform: translateY(-6px);
+        transform: translateY(-5px);
       }
       to {
         opacity: 1;
@@ -262,41 +280,41 @@
 
     .form-label {
       display: block;
-      font-size: 13px;
+      font-size: 11.5px;
       font-weight: 500;
       color: #d4d4d8;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
     }
 
     .input-box {
       position: relative;
       display: flex;
       align-items: center;
-      height: 52px;
+      height: 41px;
       background-color: var(--bg-input);
       border: 1px solid var(--border-input);
-      border-radius: 13px;
-      padding: 0 14px;
+      border-radius: 10px;
+      padding: 0 11px;
       overflow: hidden;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .input-box:focus-within {
       border-color: var(--border-input-focus);
-      box-shadow: 0 0 0 3px rgba(155, 77, 255, 0.16);
+      box-shadow: 0 0 0 2.5px rgba(155, 77, 255, 0.18);
     }
 
     .input-box.error {
       border-color: var(--border-error);
-      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.16);
+      box-shadow: 0 0 0 2.5px rgba(244, 63, 94, 0.16);
     }
 
     .input-icon {
-      width: 18px;
-      height: 18px;
+      width: 15.5px;
+      height: 15.5px;
       color: #9e9ea7;
       flex-shrink: 0;
-      margin-right: 12px;
+      margin-right: 9px;
     }
 
     .input-field {
@@ -307,10 +325,10 @@
       outline: none;
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 14.5px;
+      font-size: 13px;
       font-weight: 400;
       min-width: 0;
-      border-radius: 6px;
+      border-radius: 5px;
     }
 
     .input-field::placeholder {
@@ -332,11 +350,11 @@
 
     .field-error {
       display: none;
-      margin-top: 6px;
-      font-size: 12px;
+      margin-top: 4px;
+      font-size: 11px;
       font-weight: 500;
       color: var(--danger);
-      line-height: 1.4;
+      line-height: 1.35;
     }
 
     .field-error.show {
@@ -345,15 +363,15 @@
 
     .form-alert {
       display: none;
-      margin-bottom: 16px;
-      padding: 11px 13px;
-      border-radius: 12px;
+      margin-bottom: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
       background-color: var(--danger-bg);
       border: 1px solid var(--danger-border);
       color: #fecdd3;
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 500;
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
     .form-alert.show {
@@ -364,8 +382,8 @@
     .eye-btn {
       background: transparent;
       border: none;
-      padding: 6px;
-      margin-right: -6px;
+      padding: 5px;
+      margin-right: -5px;
       color: #9e9ea7;
       display: inline-flex;
       align-items: center;
@@ -381,25 +399,25 @@
     }
 
     .eye-btn svg {
-      width: 19px;
-      height: 19px;
+      width: 16.5px;
+      height: 16.5px;
     }
 
     /* Checkbox Syarat & Ketentuan (Mode Daftar) */
     .agree-row {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      margin: 18px 0 6px;
+      gap: 8px;
+      margin: 10px 0 2px;
       cursor: pointer;
     }
 
     .agree-row input[type="checkbox"] {
       appearance: none;
       -webkit-appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 5px;
+      width: 16px;
+      height: 16px;
+      border-radius: 4.5px;
       border: 1.5px solid #52525e;
       background-color: var(--bg-input);
       flex-shrink: 0;
@@ -417,18 +435,18 @@
     .agree-row input[type="checkbox"]:checked::after {
       content: '';
       position: absolute;
-      left: 5px;
+      left: 4.5px;
       top: 1.5px;
-      width: 5px;
-      height: 9px;
+      width: 4.5px;
+      height: 8px;
       border: solid #ffffff;
       border-width: 0 2px 2px 0;
       transform: rotate(45deg);
     }
 
     .agree-text {
-      font-size: 12.5px;
-      line-height: 1.45;
+      font-size: 11px;
+      line-height: 1.4;
       color: #b4b4bf;
     }
 
@@ -450,11 +468,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 22px 0 24px;
+      margin: 12px 0 13px;
     }
 
     .remember-label {
-      font-size: 13.5px;
+      font-size: 12px;
       font-weight: 500;
       color: #c8c8d1;
       cursor: pointer;
@@ -464,8 +482,8 @@
     .switch {
       position: relative;
       display: inline-block;
-      width: 48px;
-      height: 26px;
+      width: 42px;
+      height: 23px;
       flex-shrink: 0;
       cursor: pointer;
     }
@@ -488,9 +506,9 @@
     .slider::before {
       content: '';
       position: absolute;
-      width: 18px;
-      height: 18px;
-      left: 3px;
+      width: 15px;
+      height: 15px;
+      left: 2.5px;
       top: 50%;
       transform: translateY(-50%);
       background-color: #f4f4f6;
@@ -501,37 +519,37 @@
     .switch input:checked + .slider {
       background: linear-gradient(90deg, var(--purple-1), var(--purple-2));
       border-color: transparent;
-      box-shadow: 0 0 12px rgba(168, 85, 247, 0.35);
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.35);
     }
 
     .switch input:checked + .slider::before {
-      transform: translate(21px, -50%);
+      transform: translate(19px, -50%);
     }
 
     /* ================= BUTTONS ================= */
     .btn-primary {
       width: 100%;
-      height: 52px;
+      height: 41px;
       border: none;
-      border-radius: 13px;
+      border-radius: 10px;
       background: linear-gradient(95deg, #8b3dff 0%, #a04df7 50%, #c056f5 100%);
       color: #ffffff;
       font-family: inherit;
-      font-size: 15px;
+      font-size: 13.5px;
       font-weight: 700;
       letter-spacing: 0.01em;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(155, 77, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      box-shadow: 0 6px 18px rgba(155, 77, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
       transition: transform 0.14s ease, filter 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
     }
 
     .btn-primary:hover:not(:disabled) {
       filter: brightness(1.06);
-      box-shadow: 0 10px 28px rgba(155, 77, 255, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 22px rgba(155, 77, 255, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
 
     .btn-primary:active:not(:disabled) {
@@ -546,17 +564,17 @@
     }
 
     .btn-primary svg {
-      width: 18px;
-      height: 18px;
+      width: 15.5px;
+      height: 15.5px;
     }
 
     .divider {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin: 18px 0;
+      gap: 10px;
+      margin: 10px 0;
       color: #8f8f99;
-      font-size: 12.5px;
+      font-size: 11px;
       font-weight: 500;
     }
 
@@ -570,18 +588,18 @@
 
     .btn-secondary {
       width: 100%;
-      height: 50px;
-      border-radius: 13px;
+      height: 39px;
+      border-radius: 10px;
       background-color: var(--bg-secondary-btn);
       border: 1px solid var(--border-secondary-btn);
       color: #f4f4f6;
       font-family: inherit;
-      font-size: 14.5px;
+      font-size: 13px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       cursor: pointer;
       transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
     }
@@ -596,25 +614,25 @@
     }
 
     .btn-secondary svg {
-      width: 18px;
-      height: 18px;
+      width: 15.5px;
+      height: 15.5px;
       color: #e4e4e7;
     }
 
     .btn-danger {
       width: 100%;
-      height: 48px;
-      border-radius: 13px;
+      height: 40px;
+      border-radius: 10px;
       background-color: var(--danger-bg);
       border: 1px solid var(--danger-border);
       color: #fda4af;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       cursor: pointer;
       transition: background-color 0.2s ease, transform 0.14s ease;
     }
@@ -631,33 +649,33 @@
     .session-panel {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
       animation: fadeSlide 0.28s ease;
     }
 
     .profile-box {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       background-color: var(--bg-input);
       border: 1px solid var(--border-input);
-      border-radius: 16px;
-      padding: 14px 16px;
+      border-radius: 12px;
+      padding: 11px 12px;
     }
 
     .avatar-badge {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
       background: linear-gradient(135deg, #6d28d9, #a855f7);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: 17px;
       font-weight: 800;
       color: #ffffff;
       flex-shrink: 0;
-      box-shadow: 0 6px 18px rgba(155, 77, 255, 0.35);
+      box-shadow: 0 4px 14px rgba(155, 77, 255, 0.35);
       text-transform: uppercase;
     }
 
@@ -667,7 +685,7 @@
     }
 
     .profile-name {
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 700;
       color: #f4f4f6;
       white-space: nowrap;
@@ -678,16 +696,16 @@
     .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      margin-top: 4px;
-      font-size: 12px;
+      gap: 5px;
+      margin-top: 3px;
+      font-size: 11px;
       font-weight: 600;
       color: #6ee7b7;
     }
 
     .status-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background-color: #34d399;
       box-shadow: 0 0 8px rgba(52, 211, 153, 0.75);
@@ -696,18 +714,18 @@
     .info-list {
       background-color: var(--bg-input);
       border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 14px;
-      padding: 4px 14px;
+      border-radius: 12px;
+      padding: 2px 12px;
     }
 
     .info-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 11px 0;
+      gap: 10px;
+      padding: 9px 0;
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      font-size: 12.5px;
+      font-size: 11.5px;
     }
 
     .info-row:last-child {
@@ -727,8 +745,8 @@
     .session-actions {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-top: 4px;
+      gap: 8px;
+      margin-top: 2px;
     }
 
     .text-danger-link {
@@ -736,11 +754,11 @@
       border: none;
       color: #fda4af;
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       align-self: center;
-      padding: 6px 10px;
+      padding: 4px 8px;
       opacity: 0.85;
       transition: opacity 0.18s ease;
     }
@@ -753,8 +771,8 @@
     /* ================= FOOTER ================= */
     .app-footer {
       text-align: center;
-      margin-top: 22px;
-      padding-bottom: 10px;
+      margin-top: 12px;
+      padding-bottom: 4px;
     }
 
     .tos-link {
@@ -762,12 +780,12 @@
       border: none;
       color: #a855f7;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 11.5px;
       font-weight: 700;
       text-decoration: underline;
       text-underline-offset: 3px;
       cursor: pointer;
-      padding: 4px 8px;
+      padding: 3px 6px;
       transition: color 0.18s ease;
     }
 
@@ -776,8 +794,8 @@
     }
 
     .credit-text {
-      margin-top: 4px;
-      font-size: 11.5px;
+      margin-top: 2px;
+      font-size: 10.5px;
       color: var(--text-muted);
       font-weight: 500;
     }
@@ -807,8 +825,8 @@
       max-width: 430px;
       max-height: 82dvh;
       background-color: var(--sheet-bg);
-      border-top-left-radius: 26px;
-      border-top-right-radius: 26px;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-bottom: none;
       display: flex;
@@ -823,11 +841,11 @@
     }
 
     .sheet-handle {
-      width: 42px;
+      width: 40px;
       height: 4px;
       border-radius: 999px;
       background-color: #464652;
-      margin: 12px auto 14px;
+      margin: 11px auto 12px;
       flex-shrink: 0;
     }
 
@@ -835,7 +853,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 20px 16px;
+      padding: 0 18px 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.07);
       flex-shrink: 0;
     }
@@ -843,18 +861,18 @@
     .sheet-title-wrap {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
 
     .sheet-shield {
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       color: #a855f7;
       filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.45));
     }
 
     .sheet-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       letter-spacing: 0.03em;
       color: #ffffff;
@@ -865,9 +883,9 @@
       background: transparent;
       border: none;
       color: #a1a1aa;
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -881,11 +899,11 @@
     }
 
     .sheet-body {
-      padding: 18px 18px 28px;
+      padding: 16px 16px 26px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       scrollbar-width: thin;
       scrollbar-color: #3f3f4c transparent;
     }
@@ -902,25 +920,25 @@
     .term-card {
       background-color: var(--sheet-card);
       border: 1px solid var(--sheet-border);
-      border-radius: 16px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 14px;
     }
 
     .term-head {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 10px;
+      gap: 10px;
+      margin-bottom: 8px;
     }
 
     .term-badge {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
       background-color: #291a3d;
       border: 1px solid #4c2882;
       color: #c084fc;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -929,19 +947,19 @@
     }
 
     .term-title {
-      font-size: 14.5px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #f4f4f6;
     }
 
     .term-desc {
-      font-size: 13px;
-      line-height: 1.58;
+      font-size: 12.5px;
+      line-height: 1.55;
       color: #b4b4bf;
     }
 
     .modal-desc {
-      font-size: 13.5px;
+      font-size: 13px;
       line-height: 1.55;
       color: #b4b4bf;
     }
@@ -949,7 +967,7 @@
     .modal-actions {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       margin-top: 4px;
     }
 
@@ -961,12 +979,12 @@
     }
 
     .sheet-watermark .wm-title {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
     }
 
     .sheet-watermark .wm-sub {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 500;
       opacity: 0.75;
     }
@@ -974,10 +992,10 @@
     /* ================= TOAST ================= */
     .toast-container {
       position: fixed;
-      top: 20px;
+      top: 16px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(390px, calc(100% - 32px));
+      width: min(340px, calc(100% - 28px));
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -987,16 +1005,16 @@
 
     .toast {
       background: #201a2a;
-      border: 1px solid rgba(168, 85, 247, 0.4);
+      border: 1px solid rgba(168, 85, 247, 0.45);
       color: #f4f4f6;
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-size: 12px;
       font-weight: 600;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       animation: toastIn 0.25s ease forwards;
     }
 
@@ -1038,6 +1056,9 @@
   </style>
 </head>
 <body>
+
+  <!-- Canvas Latar Belakang Bintik-Bintik Penuh Satu Layar -->
+  <canvas class="bg-particles" id="bgParticleCanvas" aria-hidden="true"></canvas>
 
   <!-- Splash Screen: Membaca sesi... (Klik untuk lewati) -->
   <div class="splash-screen" id="splashScreen" title="Klik untuk melewati">
@@ -1150,7 +1171,7 @@
           <p class="field-error" id="confirmPasswordError"></p>
         </div>
 
-        <div class="form-group register-only" style="margin-bottom: 20px;">
+        <div class="form-group register-only" style="margin-bottom: 12px;">
           <label class="agree-row" for="tosAgree">
             <input type="checkbox" id="tosAgree" />
             <span class="agree-text">
@@ -1172,7 +1193,7 @@
 
         <button type="submit" class="btn-primary" id="submitBtn">
           <span id="submitBtnText">Login</span>
-          <svg id="submitBtnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M5 12h14"></path>
             <path d="m13 6 6 6-6 6"></path>
           </svg>
@@ -1459,6 +1480,96 @@
         }
       });
     }
+
+    // =========================================================================
+    // ANIMASI BINTIK-BINTIK LATAR BELAKANG PENUH (60FPS, RINGAN DI HP)
+    // =========================================================================
+    (() => {
+      const bgCanvas = document.getElementById('bgParticleCanvas');
+      const bgCtx = bgCanvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      let dots = [];
+
+      const DOT_COLORS = [
+        [216, 180, 254], // ungu terang
+        [168, 85, 247],  // ungu elektrik
+        [192, 132, 252], // violet lembut
+        [232, 121, 249], // magenta ungu
+        [255, 255, 255]  // putih bintang
+      ];
+
+      function spawnDot(randomY = false) {
+        const isStar = Math.random() < 0.45;
+        const rgb = DOT_COLORS[Math.floor(Math.random() * DOT_COLORS.length)];
+        return {
+          x: Math.random() * width,
+          y: randomY ? Math.random() * height : height + Math.random() * 24,
+          r: isStar ? Math.random() * 1.4 + 0.6 : Math.random() * 2.1 + 0.9,
+          speedY: isStar ? Math.random() * 0.12 + 0.03 : Math.random() * 0.35 + 0.12,
+          driftX: (Math.random() - 0.5) * (isStar ? 0.06 : 0.18),
+          baseAlpha: isStar ? Math.random() * 0.45 + 0.25 : Math.random() * 0.55 + 0.3,
+          twinkleSpeed: Math.random() * 0.025 + 0.008,
+          phase: Math.random() * Math.PI * 2,
+          rgb
+        };
+      }
+
+      function resizeBgCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        bgCanvas.width = Math.max(1, Math.floor(width * dpr));
+        bgCanvas.height = Math.max(1, Math.floor(height * dpr));
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const targetCount = Math.min(110, Math.max(65, Math.floor((width * height) / 4800)));
+        if (dots.length === 0) {
+          dots = Array.from({ length: targetCount }, () => spawnDot(true));
+        } else {
+          dots.forEach((d) => {
+            if (d.x > width) d.x = Math.random() * width;
+            if (d.y > height) d.y = Math.random() * height;
+          });
+          while (dots.length < targetCount) dots.push(spawnDot(true));
+          if (dots.length > targetCount) dots.length = targetCount;
+        }
+      }
+
+      function drawBgParticles() {
+        bgCtx.clearRect(0, 0, width, height);
+        for (const d of dots) {
+          d.y -= d.speedY;
+          d.x += d.driftX;
+          d.phase += d.twinkleSpeed;
+
+          if (d.y < -10 || d.x < -10 || d.x > width + 10) {
+            Object.assign(d, spawnDot(false));
+          }
+
+          const twinkle = 0.65 + 0.35 * Math.sin(d.phase);
+          const alpha = Math.min(1, d.baseAlpha * twinkle);
+          const [r, g, b] = d.rgb;
+
+          // Halo lembut (lebih ringan daripada shadowBlur di browser HP)
+          bgCtx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha * 0.22})`;
+          bgCtx.beginPath();
+          bgCtx.arc(d.x, d.y, d.r * 2.7, 0, Math.PI * 2);
+          bgCtx.fill();
+
+          // Inti bintik tajam
+          bgCtx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+          bgCtx.beginPath();
+          bgCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+        requestAnimationFrame(drawBgParticles);
+      }
+
+      window.addEventListener('resize', resizeBgCanvas);
+      resizeBgCanvas();
+      drawBgParticles();
+    })();
 
     // =========================================================================
     // AUTH SERVICE (Penyimpanan lokal browser — ganti fungsi ini jika memakai
@@ -1793,7 +1904,6 @@
       });
     }
 
-    // Toggle lihat/sembunyikan password untuk semua field
     document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const targetId = btn.getAttribute('data-toggle-password');
@@ -1807,7 +1917,6 @@
       });
     });
 
-    // Hapus error saat user mengetik ulang
     ['username', 'password', 'confirmPassword', 'oldPassword', 'newPassword', 'confirmNewPassword'].forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -1826,63 +1935,66 @@
     // =========================================================================
     const canvas = document.getElementById('particleCanvas');
     const ctx = canvas.getContext('2d');
+    let bannerW = 0;
+    let bannerH = 0;
     let particles = [];
 
-    function resizeCanvas() {
+    function resizeBannerCanvas() {
       const rect = canvas.parentElement.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      bannerW = Math.max(1, rect.width);
+      bannerH = Math.max(1, rect.height);
+      canvas.width = Math.max(1, Math.floor(bannerW * dpr));
+      canvas.height = Math.max(1, Math.floor(bannerH * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function createParticle() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      const colors = ['#c084fc', '#a855f7', '#e879f9', '#d8b4fe', '#9333ea'];
+    function createParticle(randomY = false) {
+      const colors = [
+        [216, 180, 254],
+        [168, 85, 247],
+        [232, 121, 249],
+        [255, 255, 255]
+      ];
       return {
-        x: Math.random() * Math.max(1, rect.width),
-        y: rect.height + Math.random() * 40,
-        r: Math.random() * 2.2 + 0.7,
-        speedY: Math.random() * 0.7 + 0.25,
-        driftX: (Math.random() - 0.5) * 0.35,
-        alpha: Math.random() * 0.65 + 0.25,
-        color: colors[Math.floor(Math.random() * colors.length)]
+        x: Math.random() * bannerW,
+        y: randomY ? Math.random() * bannerH : bannerH + Math.random() * 20,
+        r: Math.random() * 1.9 + 0.65,
+        speedY: Math.random() * 0.65 + 0.22,
+        driftX: (Math.random() - 0.5) * 0.3,
+        alpha: Math.random() * 0.6 + 0.32,
+        rgb: colors[Math.floor(Math.random() * colors.length)]
       };
     }
 
     function initParticles() {
-      resizeCanvas();
-      const rect = canvas.parentElement.getBoundingClientRect();
-      particles = Array.from({ length: 34 }, () => {
-        const p = createParticle();
-        p.y = Math.random() * Math.max(1, rect.height);
-        return p;
-      });
+      resizeBannerCanvas();
+      particles = Array.from({ length: 38 }, () => createParticle(true));
     }
 
     function animateParticles() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      ctx.clearRect(0, 0, rect.width, rect.height);
+      ctx.clearRect(0, 0, bannerW, bannerH);
       for (const p of particles) {
         p.y -= p.speedY;
         p.x += p.driftX;
-        if (p.y < -10 || p.x < -10 || p.x > rect.width + 10) {
-          Object.assign(p, createParticle());
+        if (p.y < -8 || p.x < -8 || p.x > bannerW + 8) {
+          Object.assign(p, createParticle(false));
         }
-        ctx.save();
-        ctx.globalAlpha = p.alpha;
-        ctx.shadowBlur = 8;
-        ctx.shadowColor = p.color;
-        ctx.fillStyle = p.color;
+        const [r, g, b] = p.rgb;
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${p.alpha * 0.28})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${p.alpha})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
       }
       requestAnimationFrame(animateParticles);
     }
 
-    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('resize', resizeBannerCanvas);
     initParticles();
     animateParticles();
 
@@ -1941,9 +2053,7 @@
     switchModeBtn.addEventListener('click', () => {
       if (isSubmitting) return;
       applyAuthMode(!isRegister);
-      if (isRegister) {
-        passwordInput.value = '';
-      }
+      if (isRegister) passwordInput.value = '';
     });
 
     // =========================================================================
@@ -2030,11 +2140,8 @@
         if (isRegister) {
           const result = await AuthService.register(user, pass);
           if (!result.ok) {
-            if (result.field) {
-              setFieldError(result.field, result.message);
-            } else {
-              setAlert(formAlert, result.message);
-            }
+            if (result.field) setFieldError(result.field, result.message);
+            else setAlert(formAlert, result.message);
             triggerShake();
             return;
           }
@@ -2210,14 +2317,12 @@
       splashDone = true;
 
       const active = AuthService.getActiveSession();
-      if (active) {
-        renderSessionView(active);
-      } else {
-        renderAuthView();
-      }
+      if (active) renderSessionView(active);
+      else renderAuthView();
 
       splashScreen.classList.add('is-hidden');
       appShell.classList.add('visible');
+      resizeBannerCanvas();
     }
 
     const splashTimer = setTimeout(finishSplash, 1100);
